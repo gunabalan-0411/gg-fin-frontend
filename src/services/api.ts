@@ -139,6 +139,8 @@ export const personalApi = {
   updateRecord: (kind: PersonalRecordKind, id: number, data: object) => api.patch(`/personal/${kind}/${id}`, data),
   deleteRecord: (kind: PersonalRecordKind, id: number) => api.delete(`/personal/${kind}/${id}`),
   untickActions: () => api.post("/personal/actions/untick-all"),
+  actionNote: () => api.get<{ text: string }>("/personal/action-note"),
+  saveActionNote: (text: string) => api.put<{ text: string }>("/personal/action-note", { text }),
 };
 
 // ── Expense categories (two levels) and "for whom" ─────────────────────────

@@ -40,6 +40,20 @@ export function useUntickAllActions() {
   });
 }
 
+/** The one free-text note kept beside the Actions checklist. */
+export function useActionNote() {
+  return useQuery({ queryKey: ["personal-action-note"], queryFn: async () => (await personalApi.actionNote()).data.text });
+}
+
+export function useSaveActionNote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (text: string) => personalApi.saveActionNote(text),
+    onSuccess: (_r, text) => { qc.setQueryData(["personal-action-note"], text); toast.success("Note saved"); },
+    onError: (e) => toast.error(why(e, "Could not save the note")),
+  });
+}
+
 export function useDeletePersonalRecord(kind: PersonalRecordKind, label: string) {
   const qc = useQueryClient();
   return useMutation({

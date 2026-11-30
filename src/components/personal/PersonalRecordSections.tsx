@@ -10,7 +10,7 @@ import { Modal } from "@/components/ui/Modal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn, formatCurrency, formatDate, toISODate } from "@/utils";
 import { pendingTransfers, type Transfer } from "./actionTransfers";
-import { useDeletePersonalRecord, usePersonalRecords, useSavePersonalRecord, useUntickAllActions } from "@/hooks/usePersonalRecords";
+import { useDeletePersonalRecord, usePersonalRecords, useSavePersonalRecord, useUntickAllActions, useActionNote, useSaveActionNote } from "@/hooks/usePersonalRecords";
 import type { GiftType, InvestmentType, PersonalAction, PersonalBorrow, PersonalGift, PersonalInvestment, PersonalLend, PersonalSaving } from "@/types";
 
 const MONO = "var(--font-mono, ui-monospace)";
@@ -595,6 +595,7 @@ export function ActionsSection({ isMobile }: { isMobile: boolean }) {
             : <span data-testid="action-pending" className="text-muted-foreground">Pending</span> },
         ]} />
       {!isLoading && <TransferSummary rows={rows} />}
+      <ActionNote />
       {form && (
         <ActionForm key={form.initial?.id ?? "new"} initial={form.initial} busy={save.isPending} onClose={() => setForm(null)}
           onSave={(data) => save.mutate({ id: form.initial?.id, data }, { onSuccess: () => setForm(null) })} />
@@ -683,6 +684,27 @@ function TransferSummary({ rows }: { rows: PersonalAction[] }) {
         {card("transfers-net", "Only the difference", "Money going both ways between two accounts is netted off, so one transfer is enough", net, true)}
       </div>
       {skipped > 0 && <p data-testid="transfers-skipped" className="text-xs text-muted-foreground">{skipped} pending {skipped === 1 ? "action has" : "actions have"} no From or To, so {skipped === 1 ? "it is" : "they are"} not counted above.</p>}
+    </div>
+  );
+}
+
+// A simple note beside the checklist (one per person): type, then Save.
+function ActionNote() {
+  const { data, isLoading } = useActionNote();
+  const save = useSaveActionNote();
+  const [draft, setDraft] = useState<string | null>(null);          // null = not edited yet: show what is saved
+  if (isLoading) return null;
+  const saved = data ?? "";
+  const text = draft ?? saved;
+  const changed = text !== saved;
+  return (
+    <div data-testid="action-note" className="rounded-xl border border-border bg-card p-4">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold text-foreground">Note</h3>
+        <Button size="sm" disabled={!changed || save.isPending} onClick={() => save.mutate(text, { onSuccess: () => setDraft(null) })}>Save note</Button>
+      </div>
+      <textarea aria-label="Note" rows={4} value={text} onChange={(e) => setDraft(e.target.value)} placeholder="Anything to remember about these transfers..."
+        className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" />
     </div>
   );
 }

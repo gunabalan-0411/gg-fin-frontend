@@ -8,14 +8,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/services/api", () => ({
-  personalApi: { records: vi.fn(), createRecord: vi.fn(), updateRecord: vi.fn(), deleteRecord: vi.fn(), untickActions: vi.fn() },
+  personalApi: { records: vi.fn(), createRecord: vi.fn(), updateRecord: vi.fn(), deleteRecord: vi.fn(), untickActions: vi.fn(), actionNote: vi.fn(), saveActionNote: vi.fn() },
 }));
 
 import toast from "react-hot-toast";
 import { personalApi } from "@/services/api";
 import { ActionsSection } from "./PersonalRecordSections";
 
-const api = personalApi as unknown as Record<"records" | "createRecord" | "updateRecord" | "deleteRecord" | "untickActions", ReturnType<typeof vi.fn>>;
+const api = personalApi as unknown as Record<"records" | "createRecord" | "updateRecord" | "deleteRecord" | "untickActions" | "actionNote" | "saveActionNote", ReturnType<typeof vi.fn>>;
 
 function renderIt(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -38,6 +38,8 @@ beforeEach(() => {
   api.updateRecord.mockResolvedValue({ data: {} });
   api.deleteRecord.mockResolvedValue({});
   api.untickActions.mockResolvedValue({ data: [] });
+  api.actionNote.mockResolvedValue({ data: { text: "" } });
+  api.saveActionNote.mockImplementation(async (text: string) => ({ data: { text } }));
 });
 
 describe("Actions (PA-F01 ... PA-F07)", () => {
@@ -179,5 +181,30 @@ describe("Actions (PA-F01 ... PA-F07)", () => {
     renderIt(<ActionsSection isMobile={false} />);
     await screen.findAllByTestId("record");
     expect(screen.queryByTestId("transfers-total")).toBeNull();
+  });
+
+  it("shows the saved note; Save is off until the text changes, then sends it (PA-F12)", async () => {
+    const user = userEvent.setup();
+    api.actionNote.mockResolvedValue({ data: { text: "Rent first" } });
+    renderIt(<ActionsSection isMobile={false} />);
+    const box = await screen.findByRole("textbox", { name: "Note" });
+    expect(box).toHaveValue("Rent first");
+    const save = screen.getByRole("button", { name: "Save note" });
+    expect(save).toBeDisabled();
+    await user.type(box, ", then EMIs");
+    expect(save).toBeEnabled();
+    await user.click(save);
+    await waitFor(() => expect(api.saveActionNote).toHaveBeenCalledWith("Rent first, then EMIs"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Note saved"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save note" })).toBeDisabled());
+  });
+
+  it("the note can be emptied and saved (PA-F13)", async () => {
+    const user = userEvent.setup();
+    api.actionNote.mockResolvedValue({ data: { text: "old" } });
+    renderIt(<ActionsSection isMobile={false} />);
+    await user.clear(await screen.findByRole("textbox", { name: "Note" }));
+    await user.click(screen.getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(api.saveActionNote).toHaveBeenCalledWith(""));
   });
 });
