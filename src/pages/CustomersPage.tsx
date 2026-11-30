@@ -1034,7 +1034,8 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
     // An account that is OPEN needs something left to pay; otherwise the server would create it already closed (hidden from the active list).
     if (!initial && !(merged.is_closed === "true" || merged.is_closed === true)) {
       const loan = Number(merged.loan_amount);
-      const owed = product === "edi" ? Number(merged.outstanding_balance) : loan - Number(merged.principal_paid || 0);
+      const given = Number(merged.disbursed_amount) > 0 ? Number(merged.disbursed_amount) : loan;      // IOP principal is paid back against what was GIVEN
+      const owed = product === "edi" ? Number(merged.outstanding_balance) : given - Number(merged.principal_paid || 0);
       if (loan > 0 && owed <= 0) {
         toast.error(product === "edi"
           ? "The balance to pay is zero or less, so this account would be created already closed. Enter the new loan's balance, or switch 'Account Closed' on."
