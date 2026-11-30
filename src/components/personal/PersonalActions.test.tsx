@@ -149,4 +149,35 @@ describe("Actions (PA-F01 ... PA-F07)", () => {
     await screen.findAllByTestId("record");
     expect(screen.queryByRole("button", { name: /Untick all/ })).toBeNull();
   });
+
+  it("shows what still has to be sent per account pair, in full and as only the difference (PA-F10)", async () => {
+    api.records.mockResolvedValue({ data: [
+      { id: 1, action: "a", from_account: "Bank A", to_account: "Bank C", amount: "55100.00", balance: null, is_done: false },
+      { id: 2, action: "b", from_account: "Bank C", to_account: "Bank A", amount: "5100.00", balance: null, is_done: false },
+      { id: 3, action: "c", from_account: "Bank A", to_account: "Bank B", amount: "7000.00", balance: null, is_done: false },
+      { id: 4, action: "d", from_account: "Bank A", to_account: "Bank B", amount: "9999.00", balance: null, is_done: true },
+      { id: 5, action: "e", from_account: null, to_account: "Bank B", amount: "100.00", balance: null, is_done: false },
+    ] });
+    renderIt(<ActionsSection isMobile={false} />);
+    const total = await screen.findByTestId("transfers-total");
+    expect(within(total).getAllByTestId("transfer-row").map((r) => r.textContent)).toEqual([
+      expect.stringContaining("Bank A → Bank C"), expect.stringContaining("Bank A → Bank B"), expect.stringContaining("Bank C → Bank A")]);
+    expect(within(total).getAllByTestId("transfer-row")[0]).toHaveTextContent("₹55,100");
+    expect(screen.getByTestId("transfers-total-sum")).toHaveTextContent("₹67,200");            // 55,100 + 5,100 + 7,000; the done one is not counted
+    const net = screen.getByTestId("transfers-net");
+    const rows = within(net).getAllByTestId("transfer-row");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("Bank A → Bank C");
+    expect(rows[0]).toHaveTextContent("₹50,000");
+    expect(rows[0]).toHaveTextContent("after ₹5,100 coming back");
+    expect(screen.getByTestId("transfers-net-sum")).toHaveTextContent("₹57,000");              // 50,000 + 7,000
+    expect(screen.getByTestId("transfers-skipped")).toHaveTextContent("1 pending action has no From or To");
+  });
+
+  it("no summary when everything is done (PA-F11)", async () => {
+    api.records.mockResolvedValue({ data: ACTIONS.map((a) => ({ ...a, is_done: true })) });
+    renderIt(<ActionsSection isMobile={false} />);
+    await screen.findAllByTestId("record");
+    expect(screen.queryByTestId("transfers-total")).toBeNull();
+  });
 });

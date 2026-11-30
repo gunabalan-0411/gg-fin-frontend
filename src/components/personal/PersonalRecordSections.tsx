@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn, formatCurrency, formatDate, toISODate } from "@/utils";
+import { pendingTransfers, type Transfer } from "./actionTransfers";
 import { useDeletePersonalRecord, usePersonalRecords, useSavePersonalRecord, useUntickAllActions } from "@/hooks/usePersonalRecords";
 import type { GiftType, InvestmentType, PersonalAction, PersonalBorrow, PersonalGift, PersonalInvestment, PersonalLend, PersonalSaving } from "@/types";
 
@@ -593,6 +594,7 @@ export function ActionsSection({ isMobile }: { isMobile: boolean }) {
             ? <span data-testid="action-done" className="inline-flex items-center gap-1 text-emerald-500"><Check className="h-3.5 w-3.5" />Done</span>
             : <span data-testid="action-pending" className="text-muted-foreground">Pending</span> },
         ]} />
+      {!isLoading && <TransferSummary rows={rows} />}
       {form && (
         <ActionForm key={form.initial?.id ?? "new"} initial={form.initial} busy={save.isPending} onClose={() => setForm(null)}
           onSave={(data) => save.mutate({ id: form.initial?.id, data }, { onSuccess: () => setForm(null) })} />
@@ -641,5 +643,46 @@ function ActionForm({ initial, busy, onSave, onClose }: { initial: PersonalActio
         <FormButtons onClose={onClose} busy={busy} />
       </form>
     </Modal>
+  );
+}
+
+// What still has to be sent: every pending action added up per From -> To, and the same with opposite directions netted off.
+function TransferSummary({ rows }: { rows: PersonalAction[] }) {
+  const { total, net, skipped } = pendingTransfers(rows);
+  if (total.length === 0 && skipped === 0) return null;
+  const sum = (t: Transfer[]) => t.reduce((s, x) => s + x.amount, 0);
+  const card = (testId: string, title: string, hint: string, list: Transfer[], showOffset: boolean) => (
+    <div data-testid={testId} className="rounded-xl border border-border bg-card p-4">
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      <p className="mb-3 text-xs text-muted-foreground">{hint}</p>
+      {list.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Nothing to send</p> : (
+        <ul className="divide-y divide-border/50">
+          {list.map((t) => (
+            <li key={`${t.from}>${t.to}`} data-testid="transfer-row" className="flex items-start justify-between gap-3 py-2 text-sm">
+              <div className="min-w-0">
+                <div className="text-foreground">{t.from} <span className="text-muted-foreground">→</span> {t.to}</div>
+                <div className="text-[11px] text-muted-foreground">
+                  {showOffset && t.offset ? `after ${formatCurrency(t.offset)} coming back · ` : ""}{t.count} {t.count === 1 ? "action" : "actions"}
+                </div>
+              </div>
+              <span style={{ fontFamily: MONO }} className="shrink-0 font-medium text-foreground">{formatCurrency(t.amount)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-sm">
+        <span className="text-muted-foreground">Total to send</span>
+        <b data-testid={`${testId}-sum`} style={{ fontFamily: MONO }} className="text-foreground">{formatCurrency(sum(list))}</b>
+      </div>
+    </div>
+  );
+  return (
+    <div data-testid="transfer-summary" className="space-y-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {card("transfers-total", "Total to send", "Every pending action, added up per account pair", total, false)}
+        {card("transfers-net", "Only the difference", "Money going both ways between two accounts is netted off, so one transfer is enough", net, true)}
+      </div>
+      {skipped > 0 && <p data-testid="transfers-skipped" className="text-xs text-muted-foreground">{skipped} pending {skipped === 1 ? "action has" : "actions have"} no From or To, so {skipped === 1 ? "it is" : "they are"} not counted above.</p>}
+    </div>
   );
 }
