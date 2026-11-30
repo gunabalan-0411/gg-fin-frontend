@@ -30,6 +30,16 @@ export function useSavePersonalRecord(kind: PersonalRecordKind, label: string) {
   });
 }
 
+/** Every action back to Pending (the server also does this by itself after each month's last working day). */
+export function useUntickAllActions() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => personalApi.untickActions(),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: key("actions") }); toast.success("All actions are pending again"); },
+    onError: () => toast.error("Could not untick the actions"),
+  });
+}
+
 export function useDeletePersonalRecord(kind: PersonalRecordKind, label: string) {
   const qc = useQueryClient();
   return useMutation({

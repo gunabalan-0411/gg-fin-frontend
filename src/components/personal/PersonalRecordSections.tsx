@@ -1,16 +1,16 @@
 // Personal Finance sections: Savings accounts, Friendly lends (money lent to friends), Friendly borrows (money the person owes),
-// Gifts received and Investments.
+// Gifts received, Investments and Actions (a checklist of money moves).
 // Everything here belongs to the logged-in person only (the server never shows it to another login).
 import { useState, type ReactNode } from "react";
-import { Check, Gift, HandCoins, Landmark, Pencil, Plus, Trash2, TrendingUp, Undo2, Wallet, X } from "lucide-react";
+import { Check, Gift, HandCoins, Landmark, ListChecks, Pencil, Plus, Trash2, TrendingUp, Undo2, Wallet, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn, formatCurrency, formatDate, toISODate } from "@/utils";
-import { useDeletePersonalRecord, usePersonalRecords, useSavePersonalRecord } from "@/hooks/usePersonalRecords";
-import type { GiftType, InvestmentType, PersonalBorrow, PersonalGift, PersonalInvestment, PersonalLend, PersonalSaving } from "@/types";
+import { useDeletePersonalRecord, usePersonalRecords, useSavePersonalRecord, useUntickAllActions } from "@/hooks/usePersonalRecords";
+import type { GiftType, InvestmentType, PersonalAction, PersonalBorrow, PersonalGift, PersonalInvestment, PersonalLend, PersonalSaving } from "@/types";
 
 const MONO = "var(--font-mono, ui-monospace)";
 const num = (v: unknown) => Number(v) || 0;
@@ -19,8 +19,8 @@ const grams = (v: unknown) => `${parseFloat(num(v).toFixed(3))} g`;
 // ── shared pieces ─────────────────────────────────────────────────────────────────────────────────────────
 interface Column<T> { label: string; cell: (r: T) => ReactNode; right?: boolean }
 
-function Shell({ testId, title, summary, addLabel, onAdd, children }: {
-  testId: string; title: string; summary: ReactNode; addLabel: string; onAdd: () => void; children: ReactNode;
+function Shell({ testId, title, summary, addLabel, onAdd, extra, children }: {
+  testId: string; title: string; summary: ReactNode; addLabel: string; onAdd: () => void; extra?: ReactNode; children: ReactNode;
 }) {
   return (
     <div data-testid={testId} className="space-y-4">
@@ -29,7 +29,10 @@ function Shell({ testId, title, summary, addLabel, onAdd, children }: {
           <h2 className="text-lg font-semibold text-foreground">{title}</h2>
           <div className="mt-0.5 text-sm text-muted-foreground" data-testid={`${testId}-summary`}>{summary}</div>
         </div>
-        <Button onClick={onAdd}><Plus className="mr-1.5 h-4 w-4" />{addLabel}</Button>
+        <div className="flex items-center gap-2">
+          {extra}
+          <Button onClick={onAdd}><Plus className="mr-1.5 h-4 w-4" />{addLabel}</Button>
+        </div>
       </div>
       {children}
     </div>
@@ -546,6 +549,95 @@ function GiftForm({ initial, busy, onSave, onClose }: { initial: PersonalGift | 
           </div>
         </Field>
         <Field label="Notes" optional><Input value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+        <FormButtons onClose={onClose} busy={busy} />
+      </form>
+    </Modal>
+  );
+}
+
+
+// ── Actions (a checklist of money moves: what, from where, to where, how much) ───────────────────────────────
+export function ActionsSection({ isMobile }: { isMobile: boolean }) {
+  const { data, isLoading } = usePersonalRecords<PersonalAction>("actions");
+  const save = useSavePersonalRecord("actions", "Action");
+  const del = useDeletePersonalRecord("actions", "Action");
+  const untick = useUntickAllActions();
+  const [confirmUntick, setConfirmUntick] = useState(false);
+  const [form, setForm] = useState<{ initial: PersonalAction | null } | null>(null);
+  const [toDelete, setToDelete] = useState<PersonalAction | null>(null);
+  const rows = data ?? [];
+  const pending = rows.filter((r) => !r.is_done);
+  const pendingAmount = pending.reduce((s, r) => s + num(r.amount), 0);
+
+  return (
+    <Shell testId="actions-section" title="Actions" addLabel="Add action" onAdd={() => setForm({ initial: null })}
+      extra={rows.some((r) => r.is_done) && <Button variant="ghost" onClick={() => setConfirmUntick(true)}><Undo2 className="mr-1.5 h-4 w-4" />Untick all</Button>}
+      summary={rows.length
+        ? <>{rows.length - pending.length} of {rows.length} done{pending.length > 0 && <> · <b className="text-foreground" style={{ fontFamily: MONO }}>{formatCurrency(pendingAmount)}</b> still to move</>} · ticks clear themselves after each month's last working day</>
+        : "Your money moves, step by step"}>
+      <RecordList rows={rows} loading={isLoading} isMobile={isMobile} empty="No actions yet" emptyIcon={ListChecks} dim={(r) => r.is_done}
+        onEdit={(r) => setForm({ initial: r })} onDelete={setToDelete}
+        extraAction={(r) => (
+          <Button variant="ghost" size="icon" aria-label={r.is_done ? "Mark as not done" : "Mark as done"} title={r.is_done ? "Mark as not done" : "Mark as done"}
+            onClick={() => save.mutate({ id: r.id, data: { is_done: !r.is_done } })}>
+            {r.is_done ? <Undo2 className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
+          </Button>
+        )}
+        columns={[
+          { label: "Action", cell: (r) => r.action },
+          { label: "From", cell: (r) => r.from_account || "—" },
+          { label: "To", cell: (r) => r.to_account || "—" },
+          { label: "Amount", right: true, cell: (r) => <span style={{ fontFamily: MONO }} className="font-medium">{formatCurrency(num(r.amount))}</span> },
+          { label: "Balance", right: true, cell: (r) => r.balance != null && String(r.balance) !== "" ? <span style={{ fontFamily: MONO }}>{formatCurrency(num(r.balance))}</span> : "—" },
+          { label: "Status", cell: (r) => r.is_done
+            ? <span data-testid="action-done" className="inline-flex items-center gap-1 text-emerald-500"><Check className="h-3.5 w-3.5" />Done</span>
+            : <span data-testid="action-pending" className="text-muted-foreground">Pending</span> },
+        ]} />
+      {form && (
+        <ActionForm key={form.initial?.id ?? "new"} initial={form.initial} busy={save.isPending} onClose={() => setForm(null)}
+          onSave={(data) => save.mutate({ id: form.initial?.id, data }, { onSuccess: () => setForm(null) })} />
+      )}
+      {confirmUntick && (
+        <Modal open onClose={() => setConfirmUntick(false)} title="Untick all actions?">
+          <p className="mb-4 text-sm text-muted-foreground">Every action goes back to Pending. The actions themselves stay.</p>
+          <div className="flex gap-2">
+            <Button type="button" variant="ghost" className="flex-1" onClick={() => setConfirmUntick(false)}>Cancel</Button>
+            <Button type="button" className="flex-1" data-testid="confirm-untick" onClick={() => untick.mutate(undefined, { onSettled: () => setConfirmUntick(false) })}>Untick all</Button>
+          </div>
+        </Modal>
+      )}
+      {toDelete && <ConfirmDelete what={`the action "${toDelete.action}"`} onClose={() => setToDelete(null)}
+        onConfirm={() => del.mutate(toDelete.id, { onSettled: () => setToDelete(null) })} />}
+    </Shell>
+  );
+}
+
+function ActionForm({ initial, busy, onSave, onClose }: { initial: PersonalAction | null; busy: boolean; onSave: (d: object) => void; onClose: () => void }) {
+  const [action, setAction] = useState(initial?.action ?? "");
+  const [from, setFrom] = useState(initial?.from_account ?? "");
+  const [to, setTo] = useState(initial?.to_account ?? "");
+  const [amount, setAmount] = useState(initial ? String(num(initial.amount)) : "");
+  const [balance, setBalance] = useState(initial?.balance != null ? String(num(initial.balance)) : "");
+  return (
+    <Modal open onClose={onClose} title={initial ? "Edit action" : "Add action"}>
+      <form className="space-y-4" onSubmit={(e) => {
+        e.preventDefault();
+        if (!action.trim()) return void toast.error("Enter what to do");
+        if (num(amount) < 0) return void toast.error("The amount cannot be negative");
+        onSave({
+          action: action.trim(), from_account: from.trim() || null, to_account: to.trim() || null,
+          amount: num(amount), balance: balance.trim() === "" ? null : num(balance),
+        });
+      }}>
+        <Field label="Action"><Input autoFocus value={action} onChange={(e) => setAction(e.target.value)} /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="From" optional><Input value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+          <Field label="To" optional><Input value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Amount (₹)"><Input type="number" inputMode="decimal" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" /></Field>
+          <Field label="Balance (₹)" optional><Input type="number" inputMode="decimal" value={balance} onChange={(e) => setBalance(e.target.value)} /></Field>
+        </div>
         <FormButtons onClose={onClose} busy={busy} />
       </form>
     </Modal>

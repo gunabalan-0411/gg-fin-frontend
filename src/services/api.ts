@@ -138,6 +138,7 @@ export const personalApi = {
   createRecord: (kind: PersonalRecordKind, data: object) => api.post(`/personal/${kind}`, data),
   updateRecord: (kind: PersonalRecordKind, id: number, data: object) => api.patch(`/personal/${kind}/${id}`, data),
   deleteRecord: (kind: PersonalRecordKind, id: number) => api.delete(`/personal/${kind}/${id}`),
+  untickActions: () => api.post("/personal/actions/untick-all"),
 };
 
 // ── Expense categories (two levels) and "for whom" ─────────────────────────

@@ -105,7 +105,16 @@ export interface PersonalInvestment {
   invested_date?: string | null;
   notes?: string | null;
 }
-export type PersonalRecordKind = "savings" | "lends" | "borrows" | "gifts" | "investments";
+export interface PersonalAction {
+  id: number;
+  action: string;
+  from_account?: string | null;
+  to_account?: string | null;
+  amount: number | string;
+  balance?: number | string | null;
+  is_done: boolean;
+}
+export type PersonalRecordKind = "savings" | "lends" | "borrows" | "gifts" | "investments" | "actions";
 
 export interface Expense {
   id: number;

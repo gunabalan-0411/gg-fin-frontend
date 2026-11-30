@@ -63,7 +63,7 @@ describe("sections", () => {
 
   it("the Dashboard and the Monthly budget are sections of Personal Finance, in the menu order (PP-05)", async () => {
     const { PERSONAL_SECTIONS } = await import("@/components/layout/navConfig");
-    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "expenses", "budget", "savings", "lends", "gifts", "investments"]);
+    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "expenses", "budget", "savings", "lends", "gifts", "investments", "actions"]);
     expect(PERSONAL_SECTIONS.find((s) => s.id === "budget")!.label).toBe("Monthly budget");
   });
 

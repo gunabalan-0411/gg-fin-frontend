@@ -1,6 +1,6 @@
 // Personal Finance: the logged-in person's OWN money, kept apart from the office books and never shown to another login.
 // Sections: Dashboard (opens first), Expenses (same categories as the office expenses), Monthly budget, Savings, Friendly Lends (with what I owe beside it),
-// Gifts Received, Investments.
+// Gifts Received, Investments, Actions (a money-move checklist).
 // A new section: add it to PERSONAL_SECTIONS in navConfig and render it here.
 import { useSectionParam } from "@/hooks/useSectionParam";
 import { useIsMobile } from "@/hooks/useBreakpoint";
@@ -8,7 +8,7 @@ import { PERSONAL_SECTIONS } from "@/components/layout/navConfig";
 import { ExpensesSection } from "@/pages/ExpensesPage";
 import { PersonalDashboard } from "@/components/dashboard/PersonalDashboard";
 import { BudgetSection } from "@/components/personal/BudgetSection";
-import { BorrowsSection, GiftsSection, InvestmentsSection, LendsSection, SavingsSection } from "@/components/personal/PersonalRecordSections";
+import { ActionsSection, BorrowsSection, GiftsSection, InvestmentsSection, LendsSection, SavingsSection } from "@/components/personal/PersonalRecordSections";
 
 export default function PersonalFinancePage() {
   const [section] = useSectionParam(PERSONAL_SECTIONS);
@@ -35,6 +35,7 @@ export default function PersonalFinancePage() {
       )}
       {section === "gifts" && <GiftsSection isMobile={isMobile} />}
       {section === "investments" && <InvestmentsSection isMobile={isMobile} />}
+      {section === "actions" && <ActionsSection isMobile={isMobile} />}
     </div>
   );
 }
