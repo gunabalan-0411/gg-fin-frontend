@@ -309,6 +309,7 @@ export default function CustomersPage() {
                   <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
                     Outstanding
                   </th>
+                  {product === "iop" && <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Frequency</th>}
                   <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground cursor-pointer hover:text-foreground select-none" onClick={() => handleSort("loan_start_date")}>
                     <span className="flex items-center gap-1">Start Date <SortIcon col="loan_start_date" /></span>
                   </th>
@@ -319,13 +320,13 @@ export default function CustomersPage() {
                 {isLoading ? (
                   [...Array(5)].map((_, i) => (
                     <tr key={i} className="border-b border-border/50">
-                      {[...Array(8)].map((_, j) => (
+                      {[...Array(product === "iop" ? 9 : 8)].map((_, j) => (
                         <td key={j} className="px-4 py-3"><div className="h-4 bg-secondary rounded animate-pulse" /></td>
                       ))}
                     </tr>
                   ))
                 ) : customers.length === 0 ? (
-                  <tr><td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">No customers found</td></tr>
+                  <tr><td colSpan={product === "iop" ? 9 : 8} className="px-4 py-12 text-center text-muted-foreground">No customers found</td></tr>
                 ) : (
                   customers.map((c) => (
                     <CustomerRow
@@ -437,6 +438,7 @@ export function CustomerCardMobile({ customer: c, product, onNameClick, onEdit, 
         <span>{c.loan_start_date ?? "—"}</span>
         <span>Loan: {c.loan_amount ? formatCurrency(Number(c.loan_amount)) : "—"}</span>
         {balanceValue !== null && <span>Bal: {balanceValue}</span>}
+        {product === "iop" && <span data-testid="card-frequency">{frequencyLabel((c as IopCustomer).interest_payment_frequency)}</span>}
       </div>
 
       {/* Action buttons */}
@@ -456,6 +458,16 @@ export function CustomerCardMobile({ customer: c, product, onNameClick, onEdit, 
 }
 
 // ── Row ───────────────────────────────────────────────────────────────────────
+/** IOP `interest_payment_frequency` is the number of DAYS between interest collections. */
+export function frequencyLabel(days: number | null | undefined): string {
+  const n = Number(days);
+  if (!n || n <= 0) return "—";
+  if (n === 1) return "Daily";
+  if (n === 7) return "Weekly";
+  if (n === 30) return "Monthly";
+  return `Every ${n} days`;
+}
+
 export function CustomerRow({ customer: c, product, onNameClick, onEdit, onDuplicate, onDelete }: {
   customer: EdiCustomer | IopCustomer;
   product: ProductType;
@@ -503,6 +515,7 @@ export function CustomerRow({ customer: c, product, onNameClick, onEdit, onDupli
           )}
         </div>
       </td>
+      {product === "iop" && <td data-testid="cell-frequency" className="px-4 py-3 text-muted-foreground whitespace-nowrap">{frequencyLabel(iopC.interest_payment_frequency)}</td>}
       <td className="px-4 py-3 text-muted-foreground">{c.loan_start_date ?? "—"}</td>
       <td className="px-4 py-3">
         <div className="flex justify-end gap-1 items-center">

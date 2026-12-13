@@ -186,7 +186,12 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
       onMouseEnter={() => setHighlightedIndex(i)}
       className={rowBtn(i)}
     >
-      <span className="font-medium truncate">{s.name}</span>
+      <span className="min-w-0">
+        <span className="block font-medium truncate">{s.name}</span>
+        <span data-testid="option-id" className="block text-[10px] font-mono text-muted-foreground truncate">
+          #{s.id}{s.balance != null ? ` · ₹${Number(s.balance).toLocaleString("en-IN")}` : ""}
+        </span>
+      </span>
       <span className={`text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 font-semibold ${compact ? "font-mono" : ""} ${scorePillClass(s.score, !!compact)}`}>
         {Math.round(s.score * 100)}{compact ? "" : "%"}
       </span>
@@ -207,7 +212,7 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
       >
         <span className="min-w-0">
           <span className="block font-medium truncate">{c.name}</span>
-          <span className="block text-[10px] text-muted-foreground truncate">via “{c.matched_word}”</span>
+          <span className="block text-[10px] text-muted-foreground truncate"><span data-testid="option-id" className="font-mono">#{c.id}</span> · via “{c.matched_word}”</span>
         </span>
         <span className="flex items-center gap-1 flex-shrink-0">
           <SourceBadge source={c.source} />

@@ -122,7 +122,7 @@ describe("dropdown (FE-04, R-09 … R-12)", () => {
     const { user } = await reachReviewStep();
     await user.click(customerInputs()[1]);                       // row B: confident fuzzy match
     const dd = await screen.findByTestId("customer-dropdown");
-    expect(within(dd).getAllByTestId("fuzzy-option").map((o) => o.textContent)).toEqual(["Selvam95", "Kannan50"]);
+    expect(within(dd).getAllByTestId("fuzzy-option").map((o) => o.textContent)).toEqual(["Selvam#195", "Kannan#250"]);
     const mapped = within(dd).getAllByTestId("mapped-option");
     expect(mapped).toHaveLength(1);
     expect(mapped[0]).toHaveTextContent("Kannan");
@@ -256,7 +256,7 @@ describe("suggestions while typing (score scale)", () => {
     await waitFor(() => expect(upi.fuzzySuggest).toHaveBeenCalledWith("Qwertyx"));
     await waitFor(() =>
       expect(within(screen.getByTestId("customer-dropdown")).getAllByTestId("fuzzy-option").map((o) => o.textContent))
-        .toEqual(["Selvam95", "Kannan62"]));
+        .toEqual(["Selvam#195", "Kannan#262"]));
   });
 
   it("colours the pill by the real score (green >= 90, amber >= 75, red below), like the extract-time list", async () => {
@@ -286,7 +286,7 @@ describe("suggestions while typing (score scale)", () => {
     await user.click(customerInputs()[2]);
     await user.type(customerInputs()[2], "x");
     await waitFor(() =>
-      expect(screen.getAllByTestId("fuzzy-option").map((o) => o.textContent)).toEqual(["Edi With Balance90", "No Score80"]));
+      expect(screen.getAllByTestId("fuzzy-option").map((o) => o.textContent)).toEqual(["Edi With Balance#190", "No Score#380"]));
   });
 });
 

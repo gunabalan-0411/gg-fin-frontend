@@ -47,7 +47,7 @@ describe("column 1 — the usual fuzzy suggestions, unchanged (R-09)", () => {
     render(<Harness calls={[]} initial={{ customer_suggestions: [fuzzy(1, "Selvam", 0.95), fuzzy(2, "Kannan", 0.8)] }} />);
     await open();
     const opts = screen.getAllByTestId("fuzzy-option");
-    expect(opts.map((o) => o.textContent)).toEqual(["Selvam95", "Kannan80"]);        // compact: score without %
+    expect(opts.map((o) => o.textContent)).toEqual(["Selvam#195", "Kannan#280"]);        // compact: score without %
     expect(screen.queryByTestId("mapped-option")).toBeNull();
     expect(screen.queryByText(/Alias · AI mismatch/)).toBeNull();                    // no extra header / column
     expect(screen.queryByText("Matches")).toBeNull();
@@ -57,7 +57,7 @@ describe("column 1 — the usual fuzzy suggestions, unchanged (R-09)", () => {
   it("non-compact (mobile card) shows percent scores", async () => {
     render(<Harness compact={false} calls={[]} initial={{ customer_suggestions: [fuzzy(1, "Selvam", 0.95)] }} />);
     await open();
-    expect(screen.getByTestId("fuzzy-option").textContent).toBe("Selvam95%");
+    expect(screen.getByTestId("fuzzy-option").textContent).toBe("Selvam#195%");
   });
 
   it("renders nothing when there is nothing to suggest", async () => {
@@ -238,5 +238,21 @@ describe("typing (R-11)", () => {
     const user = await open();
     await user.type(screen.getByRole("textbox"), "se");
     await waitFor(() => expect(screen.getByText("Selvam")).toBeInTheDocument());
+  });
+});
+
+describe("the customer id under each name (CI-01, CI-02)", () => {
+  it("shows #id under every match, with the balance when known, so customers with the same name can be told apart (CI-01)", async () => {
+    render(<Harness calls={[]} initial={{ customer_name: "giri", customer_suggestions: [{ id: 445, name: "Girija", score: 1, balance: 30000 }, { id: 446, name: "Girija", score: 1 }] }} />);
+    await open();
+    const ids = screen.getAllByTestId("fuzzy-option").map((o) => within(o).getByTestId("option-id").textContent);
+    expect(ids).toEqual(["#445 · ₹30,000", "#446"]);
+  });
+
+  it("an alias / AI-mismatch suggestion shows its #id too (CI-02)", async () => {
+    render(<Harness calls={[]} initial={{ customer_suggestions: [fuzzy(1, "Selvam", 0.95)], mapping_suggestions: [mapped({ id: 312, name: "Raji", matched_word: "raj" })] }} />);
+    await open();
+    expect(within(screen.getByTestId("mapped-option")).getByTestId("option-id")).toHaveTextContent("#312");
+    expect(screen.getByTestId("mapped-option")).toHaveTextContent("via “raj”");
   });
 });

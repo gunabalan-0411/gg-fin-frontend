@@ -17,6 +17,8 @@ import { CloseOldAccountModal } from "@/components/customers/CloseOldAccountModa
 import { newCarryRun, runCarry, undoCarry, type CarryRun, type CustomerSaveOptions } from "@/utils/customerCarry";
 import type { EdiCustomer, IopCustomer, ProductType } from "@/types";
 import toast from "react-hot-toast";
+import { SnippetColumn } from "@/components/ocr/SnippetColumn";
+import type { OcrSnippet } from "@/types";
 
 type CustAction =
   // carry: what the new account inherited from the old one (UPI ids, alias / misread names, closing the old account), so Undo / Redo can reverse / repeat it
@@ -28,12 +30,18 @@ export function CustomerStepOverlay({
   onDone,
   onSkip,
   onSkipAll,
+  snippets,
+  onRemoveSnippet,
 }: {
   onDone: () => void;
   onSkip: () => void;
   onSkipAll: () => void;
+  snippets?: OcrSnippet[];                       // parts of the OCR page the user cut out: shown on the left (desktop)
+  onRemoveSnippet?: (id: string) => void;
 }) {
   const isMobile = useIsMobile();
+  const showSnips = !isMobile && (snippets?.length ?? 0) > 0;
+  const padL = showSnips ? " pl-64" : "";           // room for the snippet column
   const qc = useQueryClient();
 
   const [product, setProduct] = useState<ProductType>("edi");
@@ -263,7 +271,7 @@ export function CustomerStepOverlay({
       </div>
 
       {/* ── Filters + Add toolbar ── */}
-      <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border bg-background flex-shrink-0">
+      <div className={`flex items-center gap-2 px-4 py-2.5 border-b border-border bg-background flex-shrink-0${padL}`}>
         <div className="relative flex-1 max-w-xs">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
@@ -299,7 +307,7 @@ export function CustomerStepOverlay({
       </div>
 
       {/* ── Content ── */}
-      <div className="flex-1 min-h-0 overflow-hidden">
+      <div className={`flex-1 min-h-0 overflow-hidden${padL}`}>
         {isMobile ? (
           /* Mobile card list */
           <div className="h-full overflow-y-auto">
@@ -348,6 +356,7 @@ export function CustomerStepOverlay({
                   <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
                     {product === "edi" ? "Outstanding" : "Loan Closure"}
                   </th>
+                  {product === "iop" && <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Frequency</th>}
                   <th
                     className="px-4 py-3 text-left text-xs font-medium text-muted-foreground cursor-pointer hover:text-foreground select-none"
                     onClick={() => handleSort("loan_start_date")}
@@ -361,7 +370,7 @@ export function CustomerStepOverlay({
                 {isLoading ? (
                   [...Array(8)].map((_, i) => (
                     <tr key={i} className="border-b border-border/50">
-                      {[...Array(8)].map((_, j) => (
+                      {[...Array(product === "iop" ? 9 : 8)].map((_, j) => (
                         <td key={j} className="px-4 py-3">
                           <div className="h-4 bg-secondary rounded animate-pulse" />
                         </td>
@@ -370,7 +379,7 @@ export function CustomerStepOverlay({
                   ))
                 ) : customers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-16 text-center text-muted-foreground text-sm">
+                    <td colSpan={product === "iop" ? 9 : 8} className="px-4 py-16 text-center text-muted-foreground text-sm">
                       {search ? "No customers match your search" : "No customers found"}
                     </td>
                   </tr>
@@ -395,7 +404,7 @@ export function CustomerStepOverlay({
 
       {/* ── Pagination ── */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-secondary flex-shrink-0">
+        <div className={`flex items-center justify-between px-4 py-2.5 border-t border-border bg-secondary flex-shrink-0${padL}`}>
           <span className="text-xs text-muted-foreground">
             Page {page + 1} of {totalPages} · {total} total
           </span>
@@ -417,6 +426,8 @@ export function CustomerStepOverlay({
           </div>
         </div>
       )}
+
+      {showSnips && <SnippetColumn snippets={snippets!} onRemove={onRemoveSnippet} />}
 
       {/* ── Sub-modals (rendered above overlay) ── */}
       <CustomerFormModal
