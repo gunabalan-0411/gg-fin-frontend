@@ -1037,6 +1037,9 @@ export default function OcrPage() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageImageB64, setPageImageB64] = useState<string | null>(null);
   const [loadingImage, setLoadingImage] = useState(false);
+  // The page image could not be fetched - usually the server restarted (a deploy) and the upload is gone. Said out loud, not a blank page.
+  const [pageError, setPageError] = useState<string | null>(null);
+  const [pageRetry, setPageRetry] = useState(0);
   const [extracting, setExtracting] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
   const [extractElapsed, setExtractElapsed] = useState(0);
@@ -1110,6 +1113,22 @@ export default function OcrPage() {
 
   // Scan animation over the page while it is being read (instead of a plain progress bar): the server finds the ink (OpenCV), a mint
   // line sweeps down and each character lights after the line passes it. Without the ink, or with "reduce motion", the plain bar stays.
+  const pageErrorEl = pageError && (
+    <div data-testid="page-error" className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+      <AlertTriangle className="h-8 w-8 text-amber-500" />
+      <p className="max-w-sm text-sm text-foreground">{pageError}</p>
+      <div className="flex gap-2">
+        <button onClick={() => setPageRetry((n) => n + 1)}
+          className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-[12.5px] text-muted-foreground hover:bg-muted/40">
+          <RefreshCw className="h-3.5 w-3.5" /> Retry
+        </button>
+        <button onClick={() => reset()}
+          className="rounded-lg bg-foreground px-3 py-1.5 text-[12.5px] font-semibold text-background hover:bg-foreground/85">
+          Upload again
+        </button>
+      </div>
+    </div>
+  );
   const pageInk = usePageInk(sessionId, pageIndex, hasSession && Boolean(pageImageB64) && !loadingImage);
   const reducedMotion = useReducedMotion();
   const [scanOn, setScanOn] = useState(false);
@@ -1141,13 +1160,21 @@ export default function OcrPage() {
     if (!sessionId) return;
     let cancelled = false;
     setPageImageB64(null);
+    setPageError(null);
     setLoadingImage(true);
     ocrApi.getPage(sessionId, pageIndex)
       .then(({ data }) => { if (!cancelled) setPageImageB64(data.page_image_b64); })
-      .catch(() => {})
+      .catch((err) => {
+        if (cancelled) return;
+        const res = (err as { response?: { status?: number; data?: { detail?: unknown } } })?.response;
+        const detail = typeof res?.data?.detail === "string" ? res.data.detail : null;
+        setPageError(res?.status === 404
+          ? "This file is no longer on the server (it was restarted). Upload the file again to continue - pages already submitted are saved."
+          : detail ?? "The page could not be loaded.");
+      })
       .finally(() => { if (!cancelled) setLoadingImage(false); });
     return () => { cancelled = true; };
-  }, [sessionId, pageIndex]);
+  }, [sessionId, pageIndex, pageRetry]);
 
   // Clear extraction timer on unmount
   useEffect(() => {
@@ -1568,6 +1595,7 @@ export default function OcrPage() {
       resetPairings();
       setRows([]);
       setCustInfo({});                                     // the balances have moved
+      setSnippets([]);                                     // the snippets were for this day's records: not kept after it is submitted
       const nextPage = pageIndex + 1;
       if (nextPage < totalPages) {
         setPageIndex(nextPage);
@@ -1598,7 +1626,7 @@ export default function OcrPage() {
 
   const reset = () => {
     setSessionId(null); setPageImageB64(null); setPageRows({}); setPageUpiTxns({});
-    setTotalPages(0); setPageIndex(0); setUploadError(null); setExtractError(null);
+    setTotalPages(0); setPageIndex(0); setUploadError(null); setExtractError(null); setPageError(null);
     resetPairings(); setTrainingOn(true); setSnippets([]);
     setWfStep(1); setWfDone(new Set()); setWfSkipped(new Set());
   };
@@ -2073,7 +2101,7 @@ export default function OcrPage() {
                           <img src={`data:image/png;base64,${pageImageB64}`} alt={`Page ${pageIndex + 1}`} className="w-full object-contain" />
                           {scanOverlay}
                         </div>
-                      ) : (
+                      ) : pageErrorEl ? pageErrorEl : (
                         <div className="flex flex-col items-center justify-center h-full min-h-[300px] gap-3 text-muted-foreground">
                           <ImageIcon className="h-10 w-10 opacity-30" /><p className="text-sm">Page will appear here</p>
                         </div>
@@ -2469,7 +2497,7 @@ export default function OcrPage() {
                 >
                   {scanOverlay}
                 </SnippableImage>
-              ) : (
+              ) : pageErrorEl ? pageErrorEl : (
                 <div className="flex flex-col items-center justify-center gap-4 py-24 text-muted-foreground">
                   <ImageIcon className="h-12 w-12 opacity-20" />
                   <p className="text-sm">Page image will appear here</p>

@@ -1,5 +1,5 @@
 /**
- * The real OcrPage with only the network layer mocked: a snippet cut from the page reaches the Customer Management step. OS-01 ... OS-03.
+ * The real OcrPage with only the network layer mocked: a snippet cut from the page reaches the Customer Management step. OS-01 ... OS-06.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -111,5 +111,45 @@ describe("snippets on the OCR page", () => {
     await user.click(within(await screen.findByTestId("customer-step")).getByRole("button", { name: "remove first" }));
     expect(within(screen.getByTestId("customer-step")).getAllByRole("img").map((i) => i.getAttribute("src"))).toEqual(["data:image/png;base64,TWO"]);
     expect(screen.getByTestId("snip-hint")).toHaveTextContent("1 saved");
+  });
+});
+
+describe("after a submit, and a page the server no longer has", () => {
+  it("the snippets are not kept once the day is submitted; the next page opens (OS-04)", async () => {
+    ocr.upload.mockResolvedValue({ data: { session_id: "s1", total_pages: 2 } });
+    ocr.submit.mockResolvedValue({ data: { submitted: 1, mapping_usage: 0, principal_added: 0 } });
+    const { user, area } = await upload();
+    await snip(area);
+    expect(screen.getByTestId("snip-hint")).toHaveTextContent("1 saved");
+    await user.click(screen.getByRole("button", { name: /^Extract$/ }));
+    await user.click(await screen.findByRole("button", { name: "Confirm Dates" }));
+    await user.click(screen.getByRole("button", { name: /Save & Post/ }));
+    await waitFor(() => expect(ocr.submit).toHaveBeenCalledTimes(1));
+    expect(await screen.findByAltText("Page 2")).toBeInTheDocument();
+    expect(screen.getByTestId("snip-hint")).not.toHaveTextContent("saved");
+  });
+
+  it("a page the server lost says so instead of a blank page; Retry asks again (OS-05)", async () => {
+    ocr.upload.mockResolvedValue({ data: { session_id: "s1", total_pages: 1 } });
+    ocr.getPage.mockRejectedValue({ response: { status: 404, data: { detail: "OCR session not found or expired" } } });
+    const user = userEvent.setup();
+    const utils = render(<OcrPage />);
+    await user.upload(utils.container.querySelector('input[type="file"]') as HTMLInputElement, new File(["%PDF-1.4"], "page.pdf", { type: "application/pdf" }));
+    expect(await screen.findByTestId("page-error")).toHaveTextContent("no longer on the server");
+    ocr.getPage.mockResolvedValue({ data: { page_image_b64: "AAAA" } });
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByAltText("Page 1")).toBeInTheDocument();
+    expect(screen.queryByTestId("page-error")).toBeNull();
+  });
+
+  it("'Upload again' goes back to the upload box (OS-06)", async () => {
+    ocr.getPage.mockRejectedValue({ response: { status: 404, data: {} } });
+    const user = userEvent.setup();
+    const utils = render(<OcrPage />);
+    await user.upload(utils.container.querySelector('input[type="file"]') as HTMLInputElement, new File(["%PDF-1.4"], "page.pdf", { type: "application/pdf" }));
+    await user.click(await screen.findByRole("button", { name: "Upload again" }));
+    await waitFor(() => expect(screen.queryByTestId("page-error")).toBeNull());
+    expect(utils.container.querySelector('input[type="file"]')).not.toBeNull();
+    expect(screen.queryByTestId("snip-hint")).toBeNull();                                  // no file open
   });
 });
