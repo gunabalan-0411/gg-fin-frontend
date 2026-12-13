@@ -77,6 +77,8 @@ export const customersApi = {
 
 // ── Transactions ──────────────────────────────────────────────────────────
 export const transactionsApi = {
+  // the first day with no transaction recorded after the last one (the customer form's Start Date calendar opens on it)
+  nextOpenDate: () => api.get<{ last_recorded: string | null; next_date: string | null }>("/transactions/next-open-date"),
   listEdi: (collection_date: string) => api.get("/transactions/edi", { params: { collection_date } }),
   createEdi: (data: object) => api.post("/transactions/edi", data),
   updateEdi: (id: number, data: object) => api.patch(`/transactions/edi/${id}`, data),

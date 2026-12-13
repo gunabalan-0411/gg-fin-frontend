@@ -954,6 +954,13 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
     staleTime: 5 * 60 * 1000,
   });
   const segments = Array.isArray(_segmentsRaw) ? _segmentsRaw : [];
+  // a new account: the Start Date calendar opens on the first day with no transactions recorded (the day being entered now) and marks it
+  const { data: nextOpenDate } = useQuery({
+    queryKey: ["next-open-date"],
+    queryFn: async () => (await transactionsApi.nextOpenDate()).data.next_date,
+    enabled: open && !initial,
+    staleTime: 60 * 1000,
+  });
 
   // Re-loan: a copy inherits the OLD account's UPI ids, alias names and AI-misread names - only when the old account is (or, on Save, is being)
   // CLOSED and the copy is saved as OPEN. A copy of an account that stays open inherits none of them (two open accounts cannot share them).
@@ -1238,7 +1245,8 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
             <label className="block text-xs font-medium text-muted-foreground mb-1">
               Start Date<span className="text-red-500 ml-0.5">*</span>
             </label>
-            <DatePicker value={currentDate || undefined} onChange={handleDateChange} />
+            <DatePicker value={currentDate || undefined} onChange={handleDateChange}
+              suggested={initial ? null : nextOpenDate} suggestedLabel="First day with no transactions recorded" />
           </div>
 
           <div>

@@ -19,13 +19,15 @@ vi.mock("@/services/api", () => {
       updateEdi: ok(), updateIop: ok(), deleteEdi: ok(), deleteIop: ok(), transliterate: ok({ tamil: "" }),
       ediTransactions: vi.fn(), iopTransactions: vi.fn(),
     },
-    transactionsApi: { copyEdi: vi.fn(), copyIop: vi.fn(), bulkDeleteEdi: vi.fn(), bulkDeleteIop: vi.fn() },
+    transactionsApi: { copyEdi: vi.fn(), copyIop: vi.fn(), bulkDeleteEdi: vi.fn(), bulkDeleteIop: vi.fn(),
+      nextOpenDate: vi.fn().mockResolvedValue({ data: { last_recorded: "2026-11-21", next_date: "2026-11-22" } }) },
     upiApi: { listVpaMappings: vi.fn(), moveVpaMappings: vi.fn() },
     nameMappingsApi: { carryPreview: vi.fn(), carryForward: vi.fn(), undoCarryForward: vi.fn() },
   };
 });
 
 import { customersApi, nameMappingsApi, transactionsApi, upiApi } from "@/services/api";
+import { fireEvent } from "@testing-library/react";
 import CustomersPage from "@/pages/CustomersPage";
 import { CustomerStepOverlay } from "@/components/CustomerStepOverlay";
 
@@ -175,5 +177,27 @@ describe("Customers tab only", () => {
     expect(cust.ediTransactions).toHaveBeenLastCalledWith(7);
     expect(tx.bulkDeleteEdi).toHaveBeenCalledWith(7, [1, 2, 3]);
     expect(tx.bulkDeleteEdi.mock.invocationCallOrder[0]).toBeLessThan(cust.deleteEdi.mock.invocationCallOrder[0]);
+  });
+});
+
+describe("Start Date opens on the first day with no transactions (ND)", () => {
+  it("ND-01 a copy: the calendar opens on November and marks the 22nd (not the old start date's month)", async () => {
+    const user = userEvent.setup();
+    renderScreen(SCREENS[0][1]);
+    await openCopy(user, "copy-shallow", /Duplicate — Copy of #5/);
+    await waitFor(() => expect((transactionsApi as unknown as Record<"nextOpenDate", Fn>).nextOpenDate).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    fireEvent.click(screen.getByRole("button", { name: /05 Jan 2026/ }));
+    expect(await screen.findByTestId("suggested-day")).toHaveTextContent("22");
+    expect((screen.getByLabelText("Month") as HTMLSelectElement).value).toBe("10");
+  });
+
+  it("ND-02 editing an existing customer does not ask (its start date is already right)", async () => {
+    const user = userEvent.setup();
+    renderScreen(SCREENS[0][1]);
+    await screen.findByText("Selvam");
+    await user.click(screen.getByTitle("Duplicate customer").nextElementSibling as HTMLElement);   // the pencil (Edit) next to Copy
+    await screen.findByText("Edit Customer");
+    expect((transactionsApi as unknown as Record<"nextOpenDate", Fn>).nextOpenDate).not.toHaveBeenCalled();
   });
 });

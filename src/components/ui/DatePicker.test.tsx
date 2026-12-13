@@ -176,3 +176,39 @@ describe("DatePicker (DP)", () => {
     expect(screen.getByRole("combobox", { name: "Month" })).toHaveValue(String(t.getMonth()));
   });
 });
+
+describe("DatePicker: a suggested day (SD)", () => {
+  function Suggest({ initial, suggested }: { initial?: string; suggested?: string | null }) {
+    const [v, setV] = useState(initial);
+    return (<><DatePicker value={v} onChange={setV} suggested={suggested} suggestedLabel="First day with no transactions recorded" /><output data-testid="value">{v ?? ""}</output></>);
+  }
+  const month = () => (screen.getByLabelText("Month") as HTMLSelectElement).value;
+  const year = () => (screen.getByLabelText("Year") as HTMLSelectElement).value;
+
+  it("SD-01 opens on the suggested day's month (not today's, not the old value's) and marks that day", () => {
+    render(<Suggest initial="2026-04-15" suggested="2026-11-22" />);
+    fireEvent.click(screen.getByRole("button", { name: /15 Apr 2026/ }));
+    expect(month()).toBe("10");                                         // November
+    expect(year()).toBe("2026");
+    const day = screen.getByTestId("suggested-day");
+    expect(day).toHaveTextContent("22");
+    expect(day).toHaveAttribute("title", "First day with no transactions recorded");
+    expect(day).toHaveAttribute("data-cursor", "true");                 // the keyboard starts there: Enter picks it
+  });
+
+  it("SD-02 the button beside Today picks it", () => {
+    render(<Suggest suggested="2026-11-22" />);
+    fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
+    expect(screen.getByTestId("pick-suggested")).toHaveTextContent("22 Nov");
+    fireEvent.click(screen.getByTestId("pick-suggested"));
+    expect(screen.getByTestId("value").textContent).toBe("2026-11-22");
+  });
+
+  it("SD-03 without a suggestion nothing changes: opens on the value, no mark, no extra button", () => {
+    render(<Suggest initial="2026-04-15" />);
+    fireEvent.click(screen.getByRole("button", { name: /15 Apr 2026/ }));
+    expect(month()).toBe("3");
+    expect(screen.queryByTestId("suggested-day")).toBeNull();
+    expect(screen.queryByTestId("pick-suggested")).toBeNull();
+  });
+});

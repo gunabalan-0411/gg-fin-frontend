@@ -15,6 +15,9 @@ interface DatePickerProps {
   value?: string; // ISO date "YYYY-MM-DD"
   onChange: (value: string) => void;
   className?: string;
+  /** A day to open the calendar on and mark (ISO). The customer form passes the first day with no transactions recorded. */
+  suggested?: string | null;
+  suggestedLabel?: string;           // what the mark means, e.g. "First day with no transactions"
 }
 
 /** An ancestor with a transform / filter becomes the reference for position: fixed (a centred dialog is one): coordinates must be relative to it. */
@@ -43,8 +46,9 @@ const addMonths = (d: Date, n: number) => {
  * Keyboard: on the button, Left / Right = the day before / after (no need to open it). Open: Left / Right = a day, Up / Down = a week,
  * PageUp / PageDown = a month, Enter = pick the highlighted day, Esc = close.
  */
-export function DatePicker({ value, onChange, className }: DatePickerProps) {
+export function DatePicker({ value, onChange, className, suggested, suggestedLabel = "Suggested day" }: DatePickerProps) {
   const parsed = value ? new Date(value + "T00:00:00") : null;
+  const suggestedDate = suggested ? new Date(suggested + "T00:00:00") : null;
   const today = new Date();
 
   const [open, setOpen] = useState(false);
@@ -59,7 +63,7 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
   const [host, setHost] = useState<HTMLElement | null>(null);
 
   const openCalendar = () => {
-    const start = parsed ?? new Date();
+    const start = suggestedDate ?? parsed ?? new Date();             // a suggested day wins: the calendar opens on its month
     setViewYear(start.getFullYear());
     setViewMonth(start.getMonth());
     setCursor(start);
@@ -222,17 +226,22 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
           const isSelected = day === selectedDay;
           const isCursor = day === cursorDay;
           const isToday = day === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
+          const isSuggested = !!suggestedDate && day === suggestedDate.getDate() && viewMonth === suggestedDate.getMonth() && viewYear === suggestedDate.getFullYear();
           return (
             <button
               key={day}
               type="button"
               tabIndex={-1}
               data-cursor={isCursor ? "true" : undefined}
+              data-testid={isSuggested ? "suggested-day" : undefined}
+              title={isSuggested ? suggestedLabel : undefined}
               onClick={() => selectDay(day)}
               className={cn(
                 "aspect-square flex items-center justify-center text-xs rounded-lg transition-colors",
                 isSelected
                   ? "bg-foreground text-background font-semibold"
+                  : isSuggested
+                    ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold ring-1 ring-emerald-500/60 hover:bg-emerald-500/30"
                   : isToday
                     ? "border border-foreground/30 text-foreground font-medium hover:bg-secondary"
                     : "text-foreground hover:bg-secondary",
@@ -245,12 +254,23 @@ export function DatePicker({ value, onChange, className }: DatePickerProps) {
         })}
       </div>
 
-      {/* Today button */}
-      <div className="mt-3 pt-3 border-t border-border">
+      {/* Today (and the suggested day) */}
+      <div className="mt-3 pt-3 border-t border-border flex gap-2">
+        {suggestedDate && (
+          <button
+            type="button"
+            data-testid="pick-suggested"
+            onClick={() => commit(suggestedDate)}
+            title={suggestedLabel}
+            className="flex-1 rounded-lg bg-emerald-500/15 text-xs text-emerald-700 dark:text-emerald-300 font-semibold py-1 hover:bg-emerald-500/25 transition-colors"
+          >
+            {suggestedDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => commit(new Date())}
-          className="w-full text-xs text-foreground hover:text-foreground/70 font-medium py-1 transition-colors"
+          className="flex-1 w-full text-xs text-foreground hover:text-foreground/70 font-medium py-1 transition-colors"
         >
           Today
         </button>
