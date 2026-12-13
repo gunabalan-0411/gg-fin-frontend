@@ -180,7 +180,7 @@ export default function SetupPage({ onComplete }: Props) {
               <CheckCircle className="h-4 w-4 text-emerald-400 shrink-0" />
               <div>
                 <p className="text-sm font-medium text-foreground">Connected — {driveEmail}</p>
-                <p className="text-xs text-muted-foreground">gg_fin/db_bck_up</p>
+                <p className="text-xs text-muted-foreground">Business/Tickbook/gg_fin/db_bck_up</p>
               </div>
             </div>
             <button

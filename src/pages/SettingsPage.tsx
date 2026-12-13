@@ -610,7 +610,7 @@ function GoogleDriveSection({
       <div style={{ marginBottom:22 }}>
         <h2 style={{ margin:0, fontSize:22, fontWeight:500, letterSpacing:"-.015em", color:"hsl(var(--foreground))" }}>Google Drive Backup</h2>
         <p style={{ margin:"4px 0 0", fontSize:13, color:"hsl(var(--muted-foreground))", lineHeight:1.5, maxWidth:560 }}>
-          Cloud backups stored at <code style={{ fontFamily:monoFont, fontSize:11, padding:"2px 6px", background:"hsl(var(--muted))", borderRadius:4, color:"hsl(var(--foreground) / 0.65)" }}>gg_fin/db_bck_up</code> in your Drive. Last 10 backups are kept automatically.
+          Cloud backups stored at <code style={{ fontFamily:monoFont, fontSize:11, padding:"2px 6px", background:"hsl(var(--muted))", borderRadius:4, color:"hsl(var(--foreground) / 0.65)" }}>Business/Tickbook/gg_fin/db_bck_up</code> in your Drive. Last 10 backups are kept automatically.
         </p>
       </div>
 
