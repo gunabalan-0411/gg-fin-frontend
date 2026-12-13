@@ -60,7 +60,7 @@ type U = ReturnType<typeof userEvent.setup>;
 /** Duplicate -> (an open account asks "Close the old account?" -> Yes) -> the form, with its id and values ready. */
 async function openCopy(user: U, ask = true) {
   await screen.findByText("Selvam");
-  await user.click(screen.getByTitle("Duplicate customer"));
+  await user.click(screen.getByTitle("Duplicate customer")); await user.click(await screen.findByTestId("copy-shallow"));
   if (ask) await user.click(await screen.findByTestId("close-old-yes"));
   await screen.findByText(/Duplicate — Copy of #5/);
   await waitFor(() => expect(screen.getByDisplayValue("Selvam")).toBeInTheDocument());
@@ -176,7 +176,7 @@ describe.each(SCREENS)("A copy starts a fresh loan - %s", (_name, make) => {
     const user = userEvent.setup();
     renderScreen(make);
     await screen.findByText("Selvam");
-    await user.click(screen.getByTitle("Duplicate customer"));
+    await user.click(screen.getByTitle("Duplicate customer")); await user.click(await screen.findByTestId("copy-shallow"));
     await user.click(await screen.findByTestId("close-old-no"));
     await screen.findByText(/Duplicate — Copy of #5/);
     await waitFor(() => expect(screen.getByDisplayValue("7")).toBeInTheDocument());
@@ -209,7 +209,7 @@ describe("IOP copies (Customers tab)", () => {
     renderScreen(SCREENS[0][1]);
     await user.click(await screen.findByRole("button", { name: /^IOP/ }));
     await screen.findByText("Selvam");
-    await user.click(screen.getByTitle("Duplicate customer"));
+    await user.click(screen.getByTitle("Duplicate customer")); await user.click(await screen.findByTestId("copy-shallow"));
     await user.click(await screen.findByTestId("close-old-yes"));
     await screen.findByText(/Duplicate — Copy of #5/);
     await waitFor(() => expect(screen.getByDisplayValue("7")).toBeInTheDocument());

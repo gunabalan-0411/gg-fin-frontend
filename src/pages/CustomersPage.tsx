@@ -16,6 +16,7 @@ import {
 } from "@/hooks/useCustomers";
 import { customersApi, nameMappingsApi, transactionsApi, upiApi } from "@/services/api";
 import { Switch } from "@/components/ui/Switch";
+import { CopyKindModal } from "@/components/customers/CopyKindModal";
 import { CloseOldAccountModal } from "@/components/customers/CloseOldAccountModal";
 import { newCarryRun, runCarry, undoCarry, type CarryOptions, type CarryRun, type CustomerSaveOptions } from "@/utils/customerCarry";
 import toast from "react-hot-toast";
@@ -45,6 +46,8 @@ export default function CustomersPage() {
   const [duplicateSource, setDuplicateSource] = useState<EdiCustomer | IopCustomer | null>(null);
   const [closeOldOnSave, setCloseOldOnSave] = useState(false);                          // the user chose to close the old (open) account when the copy is saved
   const [askClose, setAskClose] = useState<EdiCustomer | IopCustomer | null>(null);     // "Close the old account?" is open for this customer
+  const [askKind, setAskKind] = useState<EdiCustomer | IopCustomer | null>(null);       // "Shallow or deep copy?" is open for this customer
+  const [deepCopy, setDeepCopy] = useState(false);                                      // the copy being made also copies the transactions
   const [sortBy, setSortBy] = useSessionState("customers.sortBy", "customer_id");
   const [sortDir, setSortDir] = useSessionState<SortDir>("customers.sortDir", "asc");
   const [balanceFilter, setBalanceFilter] = useSessionState("customers.balanceFilter", false);
@@ -83,12 +86,19 @@ export default function CustomersPage() {
     return sortDir === "asc" ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />;
   };
 
-  const handleEdit = (c: EdiCustomer | IopCustomer) => { setEditing(c); setDuplicateSource(null); setCloseOldOnSave(false); setShowForm(true); };
+  const handleEdit = (c: EdiCustomer | IopCustomer) => { setEditing(c); setDuplicateSource(null); setCloseOldOnSave(false); setDeepCopy(false); setShowForm(true); };
   const openCopy = (c: EdiCustomer | IopCustomer, closeOld: boolean) => {
     setEditing(null); setDuplicateSource(c); setCloseOldOnSave(closeOld); setAskClose(null); setShowForm(true);
   };
-  // a closed account is copied straight away; one that is still open first asks whether to close it (a re-loan closes the old account)
-  const handleDuplicate = (c: EdiCustomer | IopCustomer) => { if (c.is_closed) openCopy(c, false); else setAskClose(c); };
+  // Copy first asks shallow (details only) or deep (details + transactions); then a closed account is copied straight away, and one
+  // that is still open first asks whether to close it (a re-loan closes the old account)
+  const handleDuplicate = (c: EdiCustomer | IopCustomer) => setAskKind(c);
+  const chooseKind = (deep: boolean) => {
+    const c = askKind;
+    if (!c) return;
+    setDeepCopy(deep); setAskKind(null);
+    if (c.is_closed) openCopy(c, false); else setAskClose(c);
+  };
   const handleDeleteClick = (id: number, name: string) => {
     const customer = customers.find((c) => c.customer_id === id);
     if (!customer) return;
@@ -127,6 +137,7 @@ export default function CustomersPage() {
     setEditing(null);
     setDuplicateSource(null);
     setCloseOldOnSave(false);
+    setDeepCopy(false);
   };
 
   const handleUndo = async () => {
@@ -364,12 +375,19 @@ export default function CustomersPage() {
 
       <CustomerFormModal
         open={showForm}
-        onClose={() => { setShowForm(false); setEditing(null); setDuplicateSource(null); setCloseOldOnSave(false); }}
+        onClose={() => { setShowForm(false); setEditing(null); setDuplicateSource(null); setCloseOldOnSave(false); setDeepCopy(false); }}
         product={product}
         initial={editing}
         duplicateFrom={duplicateSource}
         closeOldOnSave={closeOldOnSave}
+        deepCopy={deepCopy}
         onSave={handleSave}
+      />
+      <CopyKindModal
+        customer={askKind}
+        onShallow={() => chooseKind(false)}
+        onDeep={() => chooseKind(true)}
+        onCancel={() => setAskKind(null)}
       />
       <CloseOldAccountModal
         customer={askClose}
@@ -893,13 +911,14 @@ export function DeleteConfirmModal({ name, onSimpleDelete, onResequenceDelete, o
 }
 
 // ── Add/Edit Modal ────────────────────────────────────────────────────────────
-export function CustomerFormModal({ open, onClose, product, initial, duplicateFrom, closeOldOnSave = false, onSave }: {
+export function CustomerFormModal({ open, onClose, product, initial, duplicateFrom, closeOldOnSave = false, deepCopy = false, onSave }: {
   open: boolean;
   onClose: () => void;
   product: ProductType;
   initial: EdiCustomer | IopCustomer | null;
   duplicateFrom?: EdiCustomer | IopCustomer | null;
   closeOldOnSave?: boolean;          // the copy is of an account that is still open and the user chose to close it when this is saved
+  deepCopy?: boolean;                // "Deep copy": the old account's transactions are copied too, so the balance follows them
   onSave: (data: object, options?: CustomerSaveOptions) => void;
 }) {
   const [form, setForm] = useState<Record<string, string>>({});
@@ -951,6 +970,21 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
   // names are stored by NAME: with the same name they follow the open account by themselves (cannot be switched off), with another name they are copied
   const sameName = (form.customer_name ?? duplicateFrom?.customer_name ?? "") === (duplicateFrom?.customer_name ?? "");
   const loadingInherit = inheritOn && (upiLoading || namesLoading);                      // Save waits, so the switches are known before saving
+  // Deep copy: the old account's transactions come along. Its figures stay too (EDI: the balance = the new loan - what was paid, worked
+  // out again by the server from the copied rows; IOP: principal paid as it is), instead of starting the copy as a fresh loan.
+  const deep = Boolean(duplicateFrom) && !initial && deepCopy;
+  const srcPaidEdi = deep && product === "edi"
+    ? Number((duplicateFrom as EdiCustomer).loan_amount ?? 0) - Number((duplicateFrom as EdiCustomer).outstanding_balance ?? 0)
+    : 0;
+  const { data: srcTxnCount } = useQuery({
+    queryKey: ["copy-txn-count", product, duplicateFrom?.customer_id],
+    queryFn: async () => {
+      const res = await (product === "edi" ? customersApi.ediTransactions : customersApi.iopTransactions)(duplicateFrom!.customer_id);
+      return Array.isArray(res.data) ? res.data.length : 0;
+    },
+    enabled: open && deep,
+    gcTime: 0,
+  });
 
   useEffect(() => {
     if (open && !initial) {
@@ -967,7 +1001,11 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
           }
           // A copy is a NEW loan: it starts with nothing paid. The old account's balance (which may be zero or even negative after an
           // overpayment) must not come along - such a copy would be created already closed and vanish from the active list.
-          if (product === "edi") prefilled.outstanding_balance = prefilled.loan_amount ?? "";
+          if (deepCopy) {
+            // deep copy: the transactions come along, so the figures stay (the EDI balance is worked out from them again on save)
+            if (product === "iop") { prefilled.principal_paid = prefilled.principal_paid ?? "0"; delete prefilled.outstanding_balance; }
+          }
+          else if (product === "edi") prefilled.outstanding_balance = prefilled.loan_amount ?? "";
           else { prefilled.principal_paid = "0"; delete prefilled.outstanding_balance; }
           setForm(prefilled);
         } else {
@@ -985,7 +1023,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
     setReuseUpi(true);                                         // every time the form opens, the inherit switches start ON
     setReuseAliases(true);
     setReuseMismatches(true);
-  }, [open, initial, duplicateFrom, product]);
+  }, [open, initial, duplicateFrom, product, deepCopy]);
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
   const balanceTouched = useRef(false);
@@ -1064,15 +1102,16 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
     });
     if (data.is_closed !== undefined) data.is_closed = data.is_closed === "true" || data.is_closed === true;
     let carry: CarryOptions | undefined;
-    if (duplicateFrom && canInherit) {
+    if (duplicateFrom && (canInherit || deep)) {
       carry = {
         fromCustomerId: duplicateFrom.customer_id,
         closeOld: willClose,
         upi: showUpi && reuseUpi,
         aliases: showAliases && (sameName || reuseAliases),
         mismatches: showMismatches && (sameName || reuseMismatches),
+        transactions: deep,
       };
-      if (!carry.closeOld && !carry.upi && !carry.aliases && !carry.mismatches) carry = undefined;
+      if (!carry.closeOld && !carry.upi && !carry.aliases && !carry.mismatches && !carry.transactions) carry = undefined;
     }
     onSave(data, carry ? { carry } : undefined);
   };
@@ -1080,8 +1119,8 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
   const getVal = (key: string) => {
     if (initial) return String((initial as unknown as Record<string, unknown>)[key] ?? "");
     if (duplicateFrom && key !== "customer_id") {
-      if (product === "edi" && key === "outstanding_balance") return form.outstanding_balance ?? String((duplicateFrom as EdiCustomer).loan_amount ?? "");
-      if (product === "iop" && key === "principal_paid") return form.principal_paid ?? "0";
+      if (product === "edi" && key === "outstanding_balance") return form.outstanding_balance ?? String((duplicateFrom as EdiCustomer)[deep ? "outstanding_balance" : "loan_amount"] ?? "");
+      if (product === "iop" && key === "principal_paid") return form.principal_paid ?? (deep ? String((duplicateFrom as IopCustomer).principal_paid ?? 0) : "0");
       return String((duplicateFrom as unknown as Record<string, unknown>)[key] ?? "");
     }
     return "";
@@ -1110,10 +1149,16 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
         type="number"
         key={`${key}-${initial?.customer_id ?? "new"}-${(duplicateFrom as EdiCustomer | null)?.customer_id ?? ""}${key === "outstanding_balance" ? `-${balVer}` : ""}`}
         defaultValue={getVal(key)}
+        readOnly={deep && product === "edi" && key === "outstanding_balance"}
+        title={deep && product === "edi" && key === "outstanding_balance" ? "Worked out from the copied transactions" : undefined}
+        className={deep && product === "edi" && key === "outstanding_balance" ? "bg-secondary/50 cursor-default text-muted-foreground" : undefined}
         onChange={(e) => {
           set(key, e.target.value);
           if (key === "outstanding_balance") balanceTouched.current = true;
-          if (key === "loan_amount" && duplicateFrom && !initial && product === "edi" && !balanceTouched.current) {
+          if (key === "loan_amount" && deep && product === "edi") {
+            set("outstanding_balance", String(Number(e.target.value) - srcPaidEdi));   // deep copy: the new loan minus what the copied rows paid
+            setBalVer((v) => v + 1);
+          } else if (key === "loan_amount" && duplicateFrom && !initial && product === "edi" && !balanceTouched.current) {
             set("outstanding_balance", e.target.value);            // the new loan's balance is the new loan amount, until it is typed over
             setBalVer((v) => v + 1);
           }
@@ -1126,7 +1171,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
   const currentMonth = form.month ?? getVal("month");
 
   return (
-    <Modal open={open} onClose={onClose} title={initial ? "Edit Customer" : duplicateFrom ? `Duplicate — Copy of #${(duplicateFrom as EdiCustomer).customer_id}` : "Add Customer"} className="max-w-lg">
+    <Modal open={open} onClose={onClose} title={initial ? "Edit Customer" : duplicateFrom ? `${deep ? "Deep copy" : "Duplicate"} — Copy of #${(duplicateFrom as EdiCustomer).customer_id}` : "Add Customer"} className="max-w-lg">
       <form onSubmit={handleSubmit} className="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
         <div className="grid grid-cols-2 gap-3">
           {field("customer_id", "Customer ID")}
@@ -1222,6 +1267,18 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
               </div>
             );
           })()}
+
+          {deep && (
+            <p data-testid="deep-copy-note" className="col-span-2 rounded-lg bg-secondary/60 px-3 py-2 text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">Deep copy</span>
+              {" — "}
+              {srcTxnCount === undefined
+                ? "the transactions of the old account"
+                : <span className="font-medium text-foreground">{srcTxnCount} transaction{srcTxnCount !== 1 ? "s" : ""}</span>}
+              {` of #${duplicateFrom!.customer_id} will be copied to this account when it is saved`}
+              {product === "edi" ? "; its balance is worked out from them." : "; principal paid stays as it is."}
+            </p>
+          )}
 
           {duplicateFrom && !initial && (willClose || keepsOpen) && (
             <p

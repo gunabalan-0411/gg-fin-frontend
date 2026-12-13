@@ -2,10 +2,11 @@
 // (saved UPI ids, alias names, AI-misread names) is carried over here. Shared by the Customers tab and the OCR "Customer" step,
 // which use the same form.
 //
-// Order on Save: create the new account -> close the old one (when the user said so) -> move the UPI ids -> carry the names.
-// Undo reverses it (names, UPI ids, reopen the old one, delete the new one); Redo runs it again.
+// Order on Save: create the new account -> copy the old one's transactions ("Deep copy") -> close the old one (when the user said so)
+// -> move the UPI ids -> carry the names. Undo reverses it (names, UPI ids, reopen the old one, the copied transactions, delete the
+// new one); Redo runs it again.
 import toast from "react-hot-toast";
-import { customersApi, nameMappingsApi, upiApi } from "@/services/api";
+import { customersApi, nameMappingsApi, transactionsApi, upiApi } from "@/services/api";
 import type { CarryForwardResult, FinanceType, ProductType } from "@/types";
 
 /** What the form decided on Save. */
@@ -15,6 +16,7 @@ export interface CarryOptions {
   upi: boolean;               // move its saved UPI ids to the new account
   aliases: boolean;           // carry its alias names
   mismatches: boolean;        // carry its AI-misread names
+  transactions?: boolean;     // "Deep copy": copy every transaction of the old account to the new one
 }
 
 /** Options the customer form passes to its onSave. */
@@ -27,6 +29,7 @@ export interface CarryResult {
   closedOld: boolean;
   upiMoved: number;
   names: CarryForwardResult | null;
+  txnsCopied: number;
 }
 
 /** One carry-forward kept in an Undo / Redo entry: the options, and the outcome of the latest run. */
@@ -61,8 +64,18 @@ export const namesCopied = (n: CarryForwardResult | null) => (n ? n.alias.length
  */
 export async function runCarry(product: ProductType, newCustomerId: number, run: CarryRun): Promise<CarryResult> {
   const { opts } = run;
-  const result: CarryResult = { closedOld: false, upiMoved: 0, names: null };
+  const result: CarryResult = { closedOld: false, upiMoved: 0, names: null, txnsCopied: 0 };
   run.result = result;
+
+  if (opts.transactions) {
+    try {
+      const { data } = await (product === "edi" ? transactionsApi.copyEdi : transactionsApi.copyIop)(opts.fromCustomerId, newCustomerId);
+      result.txnsCopied = data.copied;
+      toast.success(data.copied > 0 ? `${plural(data.copied, "transaction", "transactions")} copied to the new account` : "The old account has no transactions to copy");
+    } catch {
+      toast.error("Account created, but its transactions could not be copied");
+    }
+  }
 
   if (opts.closeOld) {
     try {
@@ -118,6 +131,15 @@ export async function undoCarry(
     }
     if (result.upiMoved > 0) await moveUpiIds(product, newCustomerId, run.opts.fromCustomerId);   // back to the closed account
     if (result.closedOld) await setClosed(product, run.opts.fromCustomerId, false);
+    if (result.txnsCopied > 0) await deleteAllTransactions(product, newCustomerId);   // deleting the account alone would leave them behind
   }
   await deleteNew();
+}
+
+/** Every transaction of one customer deleted (Undo of a deep copy). The server takes at most 2000 ids at a time. */
+export async function deleteAllTransactions(product: ProductType, customerId: number): Promise<void> {
+  const { data } = await (product === "edi" ? customersApi.ediTransactions : customersApi.iopTransactions)(customerId);
+  const ids = ((data ?? []) as { transaction_id: number }[]).map((t) => t.transaction_id);
+  const del = product === "edi" ? transactionsApi.bulkDeleteEdi : transactionsApi.bulkDeleteIop;
+  for (let i = 0; i < ids.length; i += 2000) await del(customerId, ids.slice(i, i + 2000));
 }

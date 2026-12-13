@@ -58,7 +58,7 @@ function renderScreen(make: () => React.ReactElement) {
 
 const user0 = () => userEvent.setup();
 type U = ReturnType<typeof userEvent.setup>;
-const clickDuplicate = async (user: U) => { await screen.findByText("Selvam"); await user.click(screen.getByTitle("Duplicate customer")); };
+const clickDuplicate = async (user: U) => { await screen.findByText("Selvam"); await user.click(screen.getByTitle("Duplicate customer")); await user.click(await screen.findByTestId("copy-shallow")); };
 const formReady = async () => {
   await screen.findByText(/Duplicate — Copy of #5/);
   await waitFor(() => expect(screen.getByDisplayValue("Selvam")).toBeInTheDocument());

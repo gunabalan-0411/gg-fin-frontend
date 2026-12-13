@@ -51,7 +51,7 @@ function renderScreen(make: () => React.ReactElement) {
 
 async function openCopy(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByText("Selvam");
-  await user.click(screen.getByTitle("Duplicate customer"));
+  await user.click(screen.getByTitle("Duplicate customer")); await user.click(await screen.findByTestId("copy-shallow"));
   await screen.findByText(/Duplicate — Copy of #5/);
   await waitFor(() => expect(screen.getByDisplayValue("Selvam")).toBeInTheDocument());     // the form is prefilled
   await waitFor(() => expect(cust.nextEdiId).toHaveBeenCalled());
@@ -205,7 +205,7 @@ describe.each(SCREENS)("Use existing UPI ids — %s", (_name, make) => {
     expect(screen.getByRole("switch", { name: "Use existing UPI ids" })).toHaveAttribute("aria-checked", "false");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
-    await user.click(screen.getByTitle("Duplicate customer"));
+    await user.click(screen.getByTitle("Duplicate customer")); await user.click(await screen.findByTestId("copy-shallow"));
     await waitFor(() => expect(screen.getByDisplayValue("Selvam")).toBeInTheDocument());
     await reopen(user);
     expect(await screen.findByRole("switch", { name: "Use existing UPI ids" })).toHaveAttribute("aria-checked", "true");

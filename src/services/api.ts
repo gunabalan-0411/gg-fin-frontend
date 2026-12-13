@@ -83,12 +83,15 @@ export const transactionsApi = {
   deleteEdi: (id: number) => api.delete(`/transactions/edi/${id}`),
   /** Delete several of ONE customer's transactions together (all or nothing). */
   bulkDeleteEdi: (customer_id: number, ids: number[]) => api.post<{ deleted: number }>("/transactions/edi/bulk-delete", { customer_id, ids }),
+  // deep copy of a customer: every transaction of the old account added to the new one (which must have none yet)
+  copyEdi: (from_customer_id: number, to_customer_id: number) => api.post<{ copied: number }>("/transactions/edi/copy", { from_customer_id, to_customer_id }),
 
   listIop: (collection_date: string) => api.get("/transactions/iop", { params: { collection_date } }),
   createIop: (data: object) => api.post("/transactions/iop", data),
   updateIop: (id: number, data: object) => api.patch(`/transactions/iop/${id}`, data),
   deleteIop: (id: number) => api.delete(`/transactions/iop/${id}`),
   bulkDeleteIop: (customer_id: number, ids: number[]) => api.post<{ deleted: number }>("/transactions/iop/bulk-delete", { customer_id, ids }),
+  copyIop: (from_customer_id: number, to_customer_id: number) => api.post<{ copied: number }>("/transactions/iop/copy", { from_customer_id, to_customer_id }),
 };
 
 // ── Expenses ──────────────────────────────────────────────────────────────

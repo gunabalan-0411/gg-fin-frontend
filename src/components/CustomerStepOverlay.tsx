@@ -14,6 +14,7 @@ import {
   CustomerCardMobile, CustomerRow, PAGE_SIZE, SortDir,
 } from "@/pages/CustomersPage";
 import { CloseOldAccountModal } from "@/components/customers/CloseOldAccountModal";
+import { CopyKindModal } from "@/components/customers/CopyKindModal";
 import { newCarryRun, runCarry, undoCarry, type CarryRun, type CustomerSaveOptions } from "@/utils/customerCarry";
 import type { EdiCustomer, IopCustomer, ProductType } from "@/types";
 import toast from "react-hot-toast";
@@ -55,6 +56,8 @@ export function CustomerStepOverlay({
   const [duplicateSource, setDuplicateSource] = useState<EdiCustomer | IopCustomer | null>(null);
   const [closeOldOnSave, setCloseOldOnSave] = useState(false);                          // the user chose to close the old (open) account when the copy is saved
   const [askClose, setAskClose] = useState<EdiCustomer | IopCustomer | null>(null);     // "Close the old account?" is open for this customer
+  const [askKind, setAskKind] = useState<EdiCustomer | IopCustomer | null>(null);       // "Shallow or deep copy?" is open for this customer
+  const [deepCopy, setDeepCopy] = useState(false);                                      // the copy being made also copies the transactions
   const [detailCustomer, setDetailCustomer] = useState<EdiCustomer | IopCustomer | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<{
     id: number; name: string; customer: EdiCustomer | IopCustomer;
@@ -109,6 +112,7 @@ export function CustomerStepOverlay({
     setEditing(null);
     setDuplicateSource(null);
     setCloseOldOnSave(false);
+    setDeepCopy(false);
     qc.invalidateQueries({ queryKey: ["customers", product] });
     qc.invalidateQueries({ queryKey: ["dashboard"] });
   };
@@ -116,8 +120,15 @@ export function CustomerStepOverlay({
   const openCopy = (c: EdiCustomer | IopCustomer, closeOld: boolean) => {
     setEditing(null); setDuplicateSource(c); setCloseOldOnSave(closeOld); setAskClose(null); setShowForm(true);
   };
-  // a closed account is copied straight away; one that is still open first asks whether to close it (a re-loan closes the old account)
-  const requestDuplicate = (c: EdiCustomer | IopCustomer) => { if (c.is_closed) openCopy(c, false); else setAskClose(c); };
+  // Copy first asks shallow (details only) or deep (details + transactions); then a closed account is copied straight away, and one
+  // that is still open first asks whether to close it (a re-loan closes the old account)
+  const requestDuplicate = (c: EdiCustomer | IopCustomer) => setAskKind(c);
+  const chooseKind = (deep: boolean) => {
+    const c = askKind;
+    if (!c) return;
+    setDeepCopy(deep); setAskKind(null);
+    if (c.is_closed) openCopy(c, false); else setAskClose(c);
+  };
 
   const handleDeleteConfirm = (resequence: boolean) => {
     if (!confirmDelete) return;
@@ -330,7 +341,7 @@ export function CustomerStepOverlay({
                   customer={c}
                   product={product}
                   onNameClick={() => setDetailCustomer(c)}
-                  onEdit={() => { setEditing(c); setDuplicateSource(null); setCloseOldOnSave(false); setShowForm(true); }}
+                  onEdit={() => { setEditing(c); setDuplicateSource(null); setCloseOldOnSave(false); setDeepCopy(false); setShowForm(true); }}
                   onDuplicate={() => requestDuplicate(c)}
                   onDelete={() => setConfirmDelete({ id: c.customer_id, name: c.customer_name ?? `#${c.customer_id}`, customer: c })}
                 />
@@ -390,7 +401,7 @@ export function CustomerStepOverlay({
                       customer={c}
                       product={product}
                       onNameClick={() => setDetailCustomer(c)}
-                      onEdit={() => { setEditing(c); setDuplicateSource(null); setCloseOldOnSave(false); setShowForm(true); }}
+                      onEdit={() => { setEditing(c); setDuplicateSource(null); setCloseOldOnSave(false); setDeepCopy(false); setShowForm(true); }}
                       onDuplicate={() => requestDuplicate(c)}
                       onDelete={() => setConfirmDelete({ id: c.customer_id, name: c.customer_name ?? `#${c.customer_id}`, customer: c })}
                     />
@@ -432,12 +443,19 @@ export function CustomerStepOverlay({
       {/* ── Sub-modals (rendered above overlay) ── */}
       <CustomerFormModal
         open={showForm}
-        onClose={() => { setShowForm(false); setEditing(null); setDuplicateSource(null); setCloseOldOnSave(false); }}
+        onClose={() => { setShowForm(false); setEditing(null); setDuplicateSource(null); setCloseOldOnSave(false); setDeepCopy(false); }}
         product={product}
         initial={editing}
         duplicateFrom={duplicateSource}
         closeOldOnSave={closeOldOnSave}
+        deepCopy={deepCopy}
         onSave={handleSave}
+      />
+      <CopyKindModal
+        customer={askKind}
+        onShallow={() => chooseKind(false)}
+        onDeep={() => chooseKind(true)}
+        onCancel={() => setAskKind(null)}
       />
       <CloseOldAccountModal
         customer={askClose}
