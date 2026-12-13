@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { MappingCandidate } from "@/types";
 import {
-  MappingEditButton, MatchBadge, RememberBanner, clearedCustomer, pickPatch, type MappableRow,
+  MappingEditButton, MatchBadge, RememberBanner, clearedCustomer, dbCustomerName, pickPatch, type MappableRow,
 } from "./rowMapping";
 
 const row = (over: Partial<MappableRow> = {}): MappableRow => ({
@@ -124,5 +124,28 @@ describe("clearedCustomer", () => {
     });
     expect(clearedCustomer().customer_suggestions).not.toBe(a.customer_suggestions);
     expect("extracted_name" in a).toBe(false);                    // the OCR text is kept
+  });
+});
+
+
+describe("dbCustomerName - the name in the database for the row's id (DB-01 ... DB-04)", () => {
+  it("an automatic fuzzy match: the suggestion with that id, not the text that was read (DB-01)", () => {
+    expect(dbCustomerName(row({ customer_id: 1011, customer_name: "Thamizharasi", customer_suggestions: [{ id: 9, name: "Other", score: 0.5 }, { id: 1011, name: "Thamizharasi K", score: 0.96 }] })))
+      .toBe("Thamizharasi K");
+  });
+
+  it("an alias / AI-mismatch match: the matched customer's name (DB-02)", () => {
+    expect(dbCustomerName(row({ customer_id: 1036, customer_name: "Surya", match_source: "ai_mismatch", matched_customer_name: "Suriya Prakash" }))).toBe("Suriya Prakash");
+    expect(dbCustomerName(row({ customer_id: 2, customer_name: "Kanan", mapping_suggestions: [{ id: 2, name: "Kannan", score: 0.9, source: "alias", mapping_id: 1, matched_word: "Kanan", exact: false, use_count: 0, also: [] }] }))).toBe("Kannan");
+  });
+
+  it("picked from the dropdown (or a row added by hand): the picked name (DB-03)", () => {
+    expect(dbCustomerName(row({ customer_id: 446, customer_name: "Girija", picked: true }))).toBe("Girija");
+    expect(dbCustomerName({ ...row({ customer_id: 7, customer_name: "Banu" }), manual: true })).toBe("Banu");
+  });
+
+  it("no customer, or a name the page cannot know: nothing (DB-04)", () => {
+    expect(dbCustomerName(row({ customer_id: null }))).toBeNull();
+    expect(dbCustomerName(row({ customer_id: 5, customer_name: "typed text", customer_suggestions: [] }))).toBeNull();
   });
 });

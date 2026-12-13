@@ -34,6 +34,7 @@ import { CustomerStepOverlay } from "@/components/CustomerStepOverlay";
 import { TrainingDataToggle } from "@/components/TrainingDataToggle";
 import { UpiTxnItem } from "@/components/ocr/UpiTxnItem";
 import { IopSplitPanel, SplitToggle } from "@/components/ocr/IopSplitPanel";
+import { balanceAfterDay } from "@/utils/ocrBalance";
 import { canSplit, checkRecords, isSplit, localSplitIssue, principalOf, wantsCheck } from "@/utils/iopSplit";
 import { ExpenseStepPanel } from "@/components/expenses/ExpenseStepPanel";
 import { Modal } from "@/components/ui/Modal";
@@ -51,7 +52,7 @@ import { SnippableImage } from "@/components/ocr/SnippableImage";
 import { usePageInk } from "@/hooks/usePageInk";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
-  clearedCustomer, MappingEditButton, MatchBadge, RememberBanner, pickPatch, type RowMappingFields,
+  clearedCustomer, dbCustomerName, MappingEditButton, MatchBadge, RememberBanner, pickPatch, type RowMappingFields,
 } from "@/components/ocr/rowMapping";
 import type { IopSplitCheck, MappingCandidate, MappingKind, OcrSnippet } from "@/types";
 import { ImageCropModal } from "@/components/ImageCropModal";
@@ -685,12 +686,14 @@ function AddRowModal({
 // ── OcrTableRow (desktop table row) ──────────────────────────────────────────
 function OcrTableRow({
   row, index, onUpdate, onDelete, fetchSuggestions, fetchMappingSuggestions, onOpenMapping,
-  isActive, onHoverIn, onHoverOut, upiArmed, onArmUpi, splitOpen, onToggleSplit, dateOpen, onToggleDate,
+  isActive, onHoverIn, onHoverOut, upiArmed, onArmUpi, splitOpen, onToggleSplit, dateOpen, onToggleDate, dbName: dbNameFetched, balanceAfter,
 }: {
   row: Row;
   index: number;
   dateOpen?: boolean;                      // the row's date editor is open below it
   onToggleDate?: (uid: string) => void;
+  dbName?: string | null;                  // the customer's name in the database (fetched by id)
+  balanceAfter?: number | null;            // the customer's balance after this page's entries
   splitOpen?: boolean;                     // IOP: the principal / interest split is expanded below the row
   onToggleSplit?: (uid: string) => void;
   onUpdate: (uid: string, patch: Partial<Row>) => void;
@@ -737,11 +740,23 @@ function OcrTableRow({
             name box) because this panel is narrow — the name box keeps its full width. */}
         {(row.customer_id || onOpenMapping) && (
           <span className="flex items-center gap-1.5 px-1.5 pb-0.5 leading-tight min-w-0">
-            {row.customer_id && (
-              <span className="text-[10px] font-mono text-muted-foreground/65 flex-shrink-0">#{row.customer_id}</span>
-            )}
+            {row.customer_id && (() => {
+              const dbName = dbNameFetched || dbCustomerName(row);
+              return (
+                <span data-testid="db-customer" title={dbName ? `#${row.customer_id} ${dbName} (name in the database)` : `#${row.customer_id}`}
+                  className="min-w-0 truncate text-[10px] text-muted-foreground/75">
+                  <span className="font-mono">#{row.customer_id}</span>{dbName && <> {dbName}</>}
+                </span>
+              );
+            })()}
             <MatchBadge row={row} />
             <span className="ml-auto flex-shrink-0"><MappingEditButton row={row} onOpen={onOpenMapping} /></span>
+          </span>
+        )}
+        {row.customer_id && balanceAfter != null && (
+          <span data-testid="row-balance" title="Balance after the money entered on this page (unpaid online rows not counted)"
+            className={`block px-1.5 pb-0.5 text-[10px] leading-tight ${balanceAfter < 0 ? "text-red-500" : "text-muted-foreground/75"}`}>
+            Bal: <span className="font-mono">₹{balanceAfter.toLocaleString("en-IN")}</span>
           </span>
         )}
       </td>
@@ -1046,6 +1061,9 @@ export default function OcrPage() {
   const [upiTargetUid, setUpiTargetUid] = useState<string | null>(null);   // the row marked paid online the highlighted UPI transactions are for
   const [remapConfirm, setRemapConfirm] = useState<{ txn: UpiTxn; rowUid: string; owner: VpaOwner } | null>(null);
   const [snippets, setSnippets] = useState<OcrSnippet[]>([]);                          // parts of the page cut out for the Customer step
+  // The matched customers as stored in the database ("EDI:1011" -> name + current balance), fetched once per customer.
+  const [custInfo, setCustInfo] = useState<Record<string, { name: string | null; balance: number | null }>>({});
+  const custLoading = useRef(new Set<string>());                                        // keys being fetched right now
   const [dateEditUid, setDateEditUid] = useState<string | null>(null);                 // desktop review: the row whose date editor is open
   const [splitOpen, setSplitOpen] = useState<Set<string>>(new Set());                    // IOP rows whose principal / interest split is expanded
   const [splitChecks, setSplitChecks] = useState<Record<string, IopSplitCheck>>({});          // the server's check of those splits, by row
@@ -1340,6 +1358,31 @@ export default function OcrPage() {
     return () => document.removeEventListener("keydown", handler);
   }, [undoRows, redoRows]);
 
+  // Fetch the database name + balance of every matched customer on the page that is not known yet.
+  useEffect(() => {
+    const wanted = new Set(rows.filter((r) => r.customer_id != null).map((r) => `${r.product_type}:${r.customer_id}`));
+    for (const k of wanted) {
+      if (k in custInfo || custLoading.current.has(k)) continue;
+      custLoading.current.add(k);
+      const [type, id] = [k.split(":")[0], Number(k.split(":")[1])];
+      Promise.resolve()
+        .then(() => (type === "IOP" ? customersApi.getIop(id) : customersApi.getEdi(id)))
+        .then(({ data }) => setCustInfo((c) => ({ ...c, [k]: {
+          name: data?.customer_name ?? null,
+          balance: data?.outstanding_balance != null && data.outstanding_balance !== "" ? Number(data.outstanding_balance) : null,
+        } })))
+        .catch(() => setCustInfo((c) => ({ ...c, [k]: { name: null, balance: null } })))      // not asked again
+        .finally(() => custLoading.current.delete(k));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows]);
+  // After the Customer step (names / balances may have been edited) and after a submit (balances moved), ask again.
+  const prevWfStep = useRef(wfStep);
+  useEffect(() => {
+    if (prevWfStep.current === 6 && wfStep !== 6) setCustInfo({});
+    prevWfStep.current = wfStep;
+  }, [wfStep]);
+
   /** Closing a row's date box puts the rows back in date order, so each date has ONE header and ONE subtotal.
    *  No history entry of its own: the date change before it already saved one, so one Undo restores both the date and the order. */
   const closeDateEditor = () => {
@@ -1524,6 +1567,7 @@ export default function OcrPage() {
       if (trainingOn) void uploadOcrTraining();
       resetPairings();
       setRows([]);
+      setCustInfo({});                                     // the balances have moved
       const nextPage = pageIndex + 1;
       if (nextPage < totalPages) {
         setPageIndex(nextPage);
@@ -2435,7 +2479,8 @@ export default function OcrPage() {
           </div>
 
           {/* ── Data column ── */}
-          <div className="flex flex-col border-r border-border flex-shrink-0" style={{ width: 460 }}>
+          {/* Grows with the window (460 to 640 px) so customer names have room */}
+          <div data-testid="records-column" className="flex flex-col border-r border-border flex-shrink-0" style={{ width: "clamp(460px, 36vw, 640px)" }}>
             {/* Column header with tabs */}
             <div className="flex items-center border-b border-border px-4 flex-shrink-0" style={{ height: 48 }}>
               <div className="flex items-center gap-0.5 -mb-px">
@@ -2635,6 +2680,8 @@ export default function OcrPage() {
                                   splitOpen={splitOpen.has(row.uid)}
                                   onToggleSplit={toggleSplit}
                                   dateOpen={dateEditUid === row.uid}
+                                  dbName={row.customer_id != null ? custInfo[`${row.product_type}:${row.customer_id}`]?.name : null}
+                                  balanceAfter={row.customer_id != null ? balanceAfterDay(row, rows, custInfo[`${row.product_type}:${row.customer_id}`]?.balance) : null}
                                   onToggleDate={toggleDateEditor}
                                 />
                                 {dateEditUid === row.uid && (

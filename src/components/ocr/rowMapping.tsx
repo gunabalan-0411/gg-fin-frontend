@@ -26,6 +26,22 @@ export type MappableRow = RowMappingFields & {
   product_type: "EDI" | "IOP";
 };
 
+/**
+ * The customer's name as stored in the database, for the row's customer id - the box itself keeps the name as it was read.
+ * Comes from: an alias / AI-mismatch match, the fuzzy suggestions or alias candidates for that id, or the name the user picked.
+ * null when there is no customer, or the name is not known on the page.
+ */
+export function dbCustomerName(row: Pick<MappableRow, "customer_id" | "customer_name" | "customer_suggestions" | "matched_customer_name" | "mapping_suggestions" | "picked"> & { manual?: boolean }): string | null {
+  if (row.customer_id == null) return null;
+  if (row.matched_customer_name) return row.matched_customer_name;
+  const fuzzy = row.customer_suggestions?.find((s) => s.id === row.customer_id);
+  if (fuzzy) return fuzzy.name;
+  const mapped = row.mapping_suggestions?.find((m) => m.id === row.customer_id);
+  if (mapped) return mapped.name;
+  if (row.picked || row.manual) return row.customer_name?.trim() || null;     // picked from the dropdown: the box holds the database name
+  return null;
+}
+
 /** Row patch when the user picks (or types) a customer in the dropdown. */
 export function pickPatch<R extends MappableRow>(row: R, name: string, id: number | null, pick?: ComboboxPick): Partial<R> {
   const patch: Partial<MappableRow> = {

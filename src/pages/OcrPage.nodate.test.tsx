@@ -18,14 +18,14 @@ vi.mock("@/services/api", () => {
     driveApi: { status: ok({ connected: false, email: null }) },
     trainingDataApi: { saveOcr: vi.fn(), saveVoice: vi.fn() },
     expensesApi: { create: ok() },
-    customersApi: {},
+    customersApi: { getEdi: vi.fn().mockRejectedValue(new Error("not set")), getIop: vi.fn().mockRejectedValue(new Error("not set")) },
     nameMappingsApi: { get: vi.fn(), check: vi.fn(), save: vi.fn(), remember: vi.fn(), suggest: vi.fn().mockResolvedValue({ data: { candidates: [] } }), resync: vi.fn() },
   };
 });
 
 import toast from "react-hot-toast";
 import { resetConnectionStatus } from "@/hooks/useConnectionStatus";
-import { ocrApi, trainingDataApi, upiApi } from "@/services/api";
+import { customersApi, ocrApi, trainingDataApi, upiApi } from "@/services/api";
 import OcrPage from "./OcrPage";
 
 type Fn = ReturnType<typeof vi.fn>;
@@ -283,5 +283,30 @@ describe("review table layout (ND-09 ... ND-12)", () => {
       expect(names()).toEqual(["Selvam", "Kannan", "Anbu"]);
       expect(headers()).toEqual(["17 Oct 2026"]);
     });
+  });
+
+  it("under the name read from the sheet: the customer id and the name in the database (ND-16)", async () => {
+    await review([
+      record({ customer_name: "Thamizharasi", customer_id: 1011, match_source: "fuzzy", customer_suggestions: [{ id: 1011, name: "Thamizharasi K", score: 0.97 }] }),
+      record({ customer_name: "Surya", customer_id: 1036, match_source: "ai_mismatch", matched_customer_name: "Suriya Prakash" }),
+    ]);
+    expect(screen.getAllByTestId("db-customer").map((e) => e.textContent)).toEqual(["#1011 Thamizharasi K", "#1036 Suriya Prakash"]);
+    expect((screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[]).map((i) => i.value)).toEqual(["Thamizharasi", "Surya"]);   // the box keeps what was read
+  });
+
+  it("the database name and the balance after this page come from the customer record (ND-17)", async () => {
+    const cust = customersApi as unknown as Record<"getEdi" | "getIop", Fn>;
+    cust.getEdi.mockImplementation(async (id: number) => ({ data: id === 1011 ? { customer_name: "Thamizharasi K", outstanding_balance: "79145.00" } : { customer_name: "Umar Farook", outstanding_balance: 500 } }));
+    cust.getIop.mockResolvedValue({ data: { customer_name: "Girija", outstanding_balance: 30000 } });
+    await review([
+      record({ customer_name: "Thamizharasi", customer_id: 1011, match_source: "fuzzy", amount: 200, customer_suggestions: [{ id: 1011, name: "thamizharasi", score: 0.97 }] }),
+      record({ customer_name: "umar", customer_id: 1002, match_source: "fuzzy", amount: 1000 }),
+      record({ customer_name: "girija", customer_id: 445, match_source: "fuzzy", product_type: "IOP", amount: 3000 }),
+    ]);
+    await waitFor(() => expect(screen.getAllByTestId("row-balance")).toHaveLength(3));
+    expect(screen.getAllByTestId("db-customer").map((e) => e.textContent)).toEqual(["#1011 Thamizharasi K", "#1002 Umar Farook", "#445 Girija"]);
+    expect(screen.getAllByTestId("row-balance").map((e) => e.textContent)).toEqual(["Bal: ₹78,945", "Bal: ₹-500", "Bal: ₹30,000"]);   // IOP interest does not reduce it
+    expect(screen.getAllByTestId("row-balance")[1].className).toMatch(/text-red-500/);       // paid more than owed
+    expect(cust.getEdi).toHaveBeenCalledTimes(2);                                             // once per customer
   });
 });
