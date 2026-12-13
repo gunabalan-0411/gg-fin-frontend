@@ -25,6 +25,7 @@ import {
   Undo2,
   Redo2,
   PenLine,
+  CalendarDays,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/useBreakpoint";
 import { ocrApi, upiApi, customersApi, nameMappingsApi, trainingDataApi, type UpiPairing } from "@/services/api";
@@ -146,12 +147,6 @@ function confidenceDotClass(score: number) {
   return "bg-red-500";
 }
 
-function confidenceTextClass(score: number) {
-  if (score >= 0.95) return "text-muted-foreground";
-  if (score >= 0.85) return "text-amber-500 dark:text-amber-400";
-  return "text-red-500";
-}
-
 /**
  * The date the AI read, as dd-mm-yyyy - or "" when it found none (null, missing, "unknown", ...). The page only ever holds one of those
  * two, so nothing downstream has to cope with null (a null date used to blank the whole page).
@@ -201,6 +196,17 @@ function fmtTxnDate(iso: string): string {
   return `${parts[2]} ${months[parseInt(parts[1], 10) - 1] ?? ""} ${parts[0]}`;
 }
 
+/** The row number carries the AI's confidence: quiet when it is sure (95%+), amber when unsure, red when it doubts the read. */
+function rowNumClass(score: number) {
+  if (score >= 0.95) return "text-muted-foreground/40";
+  if (score >= 0.85) return "text-amber-500 dark:text-amber-400 font-semibold";
+  return "text-red-500 font-semibold";
+}
+const needsCheck = (score: number) => score < 0.95;
+
+// Desktop review table: # | Customer | Type | Mode | Amount | (edit date, delete). The date is the group header above each run of rows.
+const OCR_COLS = 6;
+
 // ── SkeletonRow ───────────────────────────────────────────────────────────────
 const SKEL_WIDTHS = [72, 55, 83, 61, 78, 52, 68, 45];
 function SkeletonRow({ index }: { index: number }) {
@@ -213,9 +219,6 @@ function SkeletonRow({ index }: { index: number }) {
       <td className="px-1 py-3.5">
         <div className="h-2.5 rounded-md bg-muted animate-pulse" style={{ width: `${SKEL_WIDTHS[index % SKEL_WIDTHS.length]}%`, animationDelay: delay }} />
       </td>
-      <td className="px-1 py-3.5 w-28">
-        <div className="h-2.5 w-[72px] rounded-md bg-muted animate-pulse" style={{ animationDelay: `${index * 90 + 25}ms` }} />
-      </td>
       <td className="px-1 py-3.5 w-12 text-center">
         <div className="h-5 w-8 rounded-md bg-muted animate-pulse mx-auto" style={{ animationDelay: `${index * 90 + 50}ms` }} />
       </td>
@@ -225,10 +228,7 @@ function SkeletonRow({ index }: { index: number }) {
       <td className="px-1 py-3.5 w-24 text-right">
         <div className="h-2.5 w-14 rounded-md bg-muted animate-pulse ml-auto" style={{ animationDelay: `${index * 90 + 100}ms` }} />
       </td>
-      <td className="px-3 py-3.5 w-14 text-right">
-        <div className="h-2.5 w-7 rounded-md bg-muted animate-pulse ml-auto" style={{ animationDelay: `${index * 90 + 125}ms` }} />
-      </td>
-      <td className="pr-2 w-6" />
+      <td className="pr-2 w-14" />
     </tr>
   );
 }
@@ -676,10 +676,12 @@ function AddRowModal({
 // ── OcrTableRow (desktop table row) ──────────────────────────────────────────
 function OcrTableRow({
   row, index, onUpdate, onDelete, fetchSuggestions, fetchMappingSuggestions, onOpenMapping,
-  isActive, onHoverIn, onHoverOut, upiArmed, onArmUpi, splitOpen, onToggleSplit,
+  isActive, onHoverIn, onHoverOut, upiArmed, onArmUpi, splitOpen, onToggleSplit, dateOpen, onToggleDate,
 }: {
   row: Row;
   index: number;
+  dateOpen?: boolean;                      // the row's date editor is open below it
+  onToggleDate?: (uid: string) => void;
   splitOpen?: boolean;                     // IOP: the principal / interest split is expanded below the row
   onToggleSplit?: (uid: string) => void;
   onUpdate: (uid: string, patch: Partial<Row>) => void;
@@ -696,6 +698,7 @@ function OcrTableRow({
   return (
     <tr
       data-upi-target={upiArmed ? "true" : undefined}
+      data-date={row.collection_date}
       className={`group border-b border-border/50 transition-colors cursor-default ${
         upiArmed ? "ring-1 ring-inset ring-primary/70 bg-primary/10"
         : isActive ? "bg-primary/10" : !row.customer_id ? "bg-amber-500/5 hover:bg-amber-500/8" : "hover:bg-secondary"
@@ -703,9 +706,11 @@ function OcrTableRow({
       onMouseEnter={onHoverIn}
       onMouseLeave={onHoverOut}
     >
-      {/* Row # */}
+      {/* Row # - its colour is the AI's confidence (see rowNumClass) */}
       <td className="pl-3 pr-1">
-        <span className="text-[10px] text-muted-foreground/40 font-mono select-none">
+        <span data-testid="row-num" data-check={needsCheck(row.confidence_score) ? "true" : undefined}
+          title={`Read with ${Math.round(row.confidence_score * 100)}% confidence${needsCheck(row.confidence_score) ? " - worth a second look" : ""}`}
+          className={`text-[10px] font-mono select-none ${rowNumClass(row.confidence_score)}`}>
           {String(index + 1).padStart(2, "0")}
         </span>
       </td>
@@ -730,17 +735,6 @@ function OcrTableRow({
             <span className="ml-auto flex-shrink-0"><MappingEditButton row={row} onOpen={onOpenMapping} /></span>
           </span>
         )}
-      </td>
-
-      {/* Date */}
-      <td className="px-1">
-        <input
-          type="date"
-          value={ddmmyyyyToInput(row.collection_date)}
-          onChange={(e) => onUpdate(row.uid, { collection_date: inputToDdmmyyyy(e.target.value) })}
-          className={`text-[11.5px] font-mono bg-transparent border-0 outline-0 px-1.5 py-1 rounded w-full
-            hover:bg-muted focus:bg-card focus:shadow-[0_0_0_2px_hsl(var(--foreground))] transition-all ${row.collection_date ? "" : "shadow-[0_0_0_1.5px_hsl(var(--neg))]"}`}
-        />
       </td>
 
       {/* Product */}
@@ -829,25 +823,33 @@ function OcrTableRow({
         </div>
       </td>
 
-      {/* Confidence */}
-      <td className="px-3">
-        <div className="flex items-center justify-end gap-1.5">
-          <span className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${confidenceDotClass(row.confidence_score)}`} />
-          <span className={`text-[11px] font-mono ${confidenceTextClass(row.confidence_score)}`}>
-            {Math.round(row.confidence_score * 100)}
-          </span>
-        </div>
-      </td>
-
-      {/* Delete */}
+      {/* Edit the date (it is shown as the group header, not a column) + Delete */}
       <td className="pr-2">
-        <button
-          tabIndex={-1}
-          onClick={() => onDelete(row.uid)}
-          className="flex items-center justify-center h-5 w-5 rounded text-muted-foreground/30 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-20 group-hover:opacity-100"
-        >
-          <Trash2 className="h-3 w-3" />
-        </button>
+        <div className="flex items-center justify-end gap-0.5">
+          {onToggleDate && (
+            <button
+              tabIndex={-1}
+              aria-label="Edit date"
+              title={row.collection_date ? `Date ${row.collection_date} - click to change` : "No date - click to set one"}
+              onClick={() => onToggleDate(row.uid)}
+              className={`flex items-center justify-center h-5 w-5 rounded transition-colors ${
+                !row.collection_date ? "text-red-500 bg-red-500/10 opacity-100"
+                : dateOpen ? "text-foreground bg-muted opacity-100"
+                : "text-muted-foreground/40 hover:text-foreground hover:bg-muted opacity-20 group-hover:opacity-100"
+              }`}
+            >
+              <CalendarDays className="h-3 w-3" />
+            </button>
+          )}
+          <button
+            tabIndex={-1}
+            aria-label="Delete row"
+            onClick={() => onDelete(row.uid)}
+            className="flex items-center justify-center h-5 w-5 rounded text-muted-foreground/30 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-20 group-hover:opacity-100"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
       </td>
     </tr>
   );
@@ -1034,6 +1036,7 @@ export default function OcrPage() {
   const autoApplied = useRef<Set<number>>(new Set());                    // UPI payments already applied by themselves once: an Undo must stick
   const [upiTargetUid, setUpiTargetUid] = useState<string | null>(null);   // the row marked paid online the highlighted UPI transactions are for
   const [remapConfirm, setRemapConfirm] = useState<{ txn: UpiTxn; rowUid: string; owner: VpaOwner } | null>(null);
+  const [dateEditUid, setDateEditUid] = useState<string | null>(null);                 // desktop review: the row whose date editor is open
   const [splitOpen, setSplitOpen] = useState<Set<string>>(new Set());                    // IOP rows whose principal / interest split is expanded
   const [splitChecks, setSplitChecks] = useState<Record<string, IopSplitCheck>>({});          // the server's check of those splits, by row
   const [savedVpas, setSavedVpas] = useState<SavedVpa[]>([]);               // the saved UPI id -> customer list, to spot a clash while pairing
@@ -1091,6 +1094,7 @@ export default function OcrPage() {
   const assignedCount = rows.filter((r) => r.customer_id).length;
   const totalAmount = rows.reduce((s, r) => s + (r.amount || 0), 0);
   const dateTotals = computeDateTotals(rows);
+  const toCheck = rows.filter((r) => needsCheck(r.confidence_score)).length;
   const avgConf = rows.length
     ? Math.round(rows.reduce((s, r) => s + r.confidence_score, 0) / rows.length * 100)
     : 0;
@@ -2486,12 +2490,10 @@ export default function OcrPage() {
                           <tr className="border-b border-border">
                             <th className="pl-3 pr-1 py-2 text-left w-7 bg-secondary" />
                             <th className="px-1 py-2 text-left font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary">Customer</th>
-                            <th className="px-1 py-2 text-left font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary w-28">Date</th>
                             <th className="px-1 py-2 text-center font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary w-12">Type</th>
                             <th className="px-1 py-2 text-left font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary w-20">Mode</th>
                             <th className="px-1 py-2 text-right font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary w-24">Amount</th>
-                            <th className="px-3 py-2 text-right font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary w-14">Conf.</th>
-                            <th className="pr-2 bg-secondary w-6" />
+                            <th className="pr-2 bg-secondary w-14" />
                           </tr>
                         </thead>
                         <tbody>
@@ -2527,14 +2529,11 @@ export default function OcrPage() {
                     <div className="flex items-center gap-2.5 px-4 py-2.5 bg-secondary border-b border-border">
                       <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="text-[13px] font-medium">Line items</span>
-                      {avgConf > 0 && (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium ${
-                          avgConf >= 90 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                          : avgConf >= 80 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                          : "bg-red-500/15 text-red-400"
-                        }`}>
+                      {toCheck > 0 && (
+                        <span data-testid="to-check" title="Rows whose number is amber or red were read with less confidence - worth a second look"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400">
                           <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                          avg {avgConf}%
+                          {toCheck} to check
                         </span>
                       )}
                       <div className="flex-1" />
@@ -2558,29 +2557,33 @@ export default function OcrPage() {
                           <tr className="border-b border-border">
                             <th className="pl-3 pr-1 py-2 text-left w-7 bg-secondary sticky top-0 z-10" />
                             <th className="px-1 py-2 text-left font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary sticky top-0 z-10">Customer</th>
-                            <th className="px-1 py-2 text-left font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary sticky top-0 z-10 w-28">Date</th>
                             <th className="px-1 py-2 text-center font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary sticky top-0 z-10 w-12">Type</th>
                             <th className="px-1 py-2 text-left font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary sticky top-0 z-10 w-20">Mode</th>
                             <th className="px-1 py-2 text-right font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary sticky top-0 z-10 w-24">Amount</th>
-                            <th className="px-3 py-2 text-right font-medium text-[11px] uppercase tracking-[.06em] text-muted-foreground bg-secondary sticky top-0 z-10 w-14">Conf.</th>
-                            <th className="pr-2 bg-secondary sticky top-0 z-10 w-6" />
+                            <th className="pr-2 bg-secondary sticky top-0 z-10 w-14" />
                           </tr>
                         </thead>
                         <tbody>
                           {rows.map((row, i) => {
                             const prevDate = i > 0 ? rows[i - 1].collection_date : null;
                             const nextDate = i < rows.length - 1 ? rows[i + 1].collection_date : null;
-                            const showDivider = prevDate !== null && row.collection_date !== prevDate;
+                            const showDivider = i === 0 || row.collection_date !== prevDate;   // every run of one date gets its header, the first too
                             const showSummary = nextDate !== row.collection_date;
                             const dt = dateTotals[row.collection_date] ?? { total: 0, cash: 0, online: 0 };
                             return (
                               <React.Fragment key={row.uid}>
                                 {showDivider && (
-                                  <tr>
-                                    <td colSpan={8} className="px-3 pt-2.5 pb-1 bg-muted/30 border-t-2 border-primary/20">
-                                      <span className="text-[9.5px] font-semibold uppercase tracking-[.1em] text-muted-foreground/60">
-                                        {fmtTxnDate(ddmmToYyyyMmDd(row.collection_date))}
-                                      </span>
+                                  <tr data-testid="date-group">
+                                    <td colSpan={OCR_COLS} className={`px-3 pt-2.5 pb-1 bg-muted/30 ${i === 0 ? "" : "border-t-2 border-primary/20"}`}>
+                                      {row.collection_date ? (
+                                        <span className="text-[9.5px] font-semibold uppercase tracking-[.1em] text-muted-foreground/60">
+                                          {fmtTxnDate(ddmmToYyyyMmDd(row.collection_date))}
+                                        </span>
+                                      ) : (
+                                        <span className="text-[9.5px] font-semibold uppercase tracking-[.1em] text-red-500">
+                                          No date - set it with the calendar button on the row
+                                        </span>
+                                      )}
                                     </td>
                                   </tr>
                                 )}
@@ -2599,10 +2602,33 @@ export default function OcrPage() {
                                   onArmUpi={armUpi}
                                   splitOpen={splitOpen.has(row.uid)}
                                   onToggleSplit={toggleSplit}
+                                  dateOpen={dateEditUid === row.uid}
+                                  onToggleDate={(uid) => setDateEditUid((cur) => (cur === uid ? null : uid))}
                                 />
+                                {dateEditUid === row.uid && (
+                                  <tr data-testid="date-edit-row">
+                                    <td colSpan={OCR_COLS} className="px-3 pb-2 pt-0.5">
+                                      <div className="sticky left-3 max-w-[22rem] flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5">
+                                        <CalendarDays className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                                        <span className="text-[11px] text-muted-foreground">Date for this row</span>
+                                        <input
+                                          type="date"
+                                          autoFocus
+                                          aria-label="Row date"
+                                          value={ddmmyyyyToInput(row.collection_date)}
+                                          onChange={(e) => updateRow(row.uid, { collection_date: inputToDdmmyyyy(e.target.value) })}
+                                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") setDateEditUid(null); }}
+                                          className={`text-[11.5px] font-mono bg-transparent rounded px-1.5 py-0.5 outline-0 focus:shadow-[0_0_0_2px_hsl(var(--foreground))] ${row.collection_date ? "" : "shadow-[0_0_0_1.5px_hsl(var(--neg))]"}`}
+                                        />
+                                        <button onClick={() => setDateEditUid(null)}
+                                          className="ml-auto text-[11px] font-medium text-muted-foreground hover:text-foreground">Done</button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
                                 {canSplit(row) && splitOpen.has(row.uid) && (
                                   <tr data-testid="split-row">
-                                    <td colSpan={8} className="px-3 pb-2 pt-0.5">
+                                    <td colSpan={OCR_COLS} className="px-3 pb-2 pt-0.5">
                                       <div className="sticky left-3 max-w-[22rem]">
                                         <IopSplitPanel row={row} check={splitChecks[row.uid]} onChange={(patch) => updateRow(row.uid, patch)} />
                                       </div>
@@ -2611,7 +2637,7 @@ export default function OcrPage() {
                                 )}
                                 {row.remember_offer && row.customer_id && (
                                   <tr>
-                                    <td colSpan={8} className="px-3 pb-2 pt-0.5">
+                                    <td colSpan={OCR_COLS} className="px-3 pb-2 pt-0.5">
                                       {/* sticky + bounded width: stays inside the visible part of the table even when it scrolls sideways */}
                                       <div className="sticky left-3 max-w-[22rem]">
                                         <RememberBanner row={row} onRemember={handleRemember} onDismiss={dismissRemember} />
@@ -2627,7 +2653,6 @@ export default function OcrPage() {
                                         <span className="font-semibold text-foreground/80">₹{dt.total.toLocaleString("en-IN")}</span>
                                       </span>
                                     </td>
-                                    <td colSpan={2} />
                                     <td colSpan={3} className="px-2 py-1.5 text-right">
                                       <span className="inline-flex items-center gap-2 text-[10px] font-mono">
                                         <span className="text-muted-foreground/50">Cash <span className="text-foreground/70 font-semibold">₹{dt.cash.toLocaleString("en-IN")}</span></span>

@@ -55,6 +55,7 @@ async function extract(records: object[]) {
 const confirm = () => screen.getByRole("button", { name: "Confirm Dates" });
 const panel = () => screen.getByTestId("date-confirm");
 const pick = (el: Element, ymd: string) => fireEvent.change(el, { target: { value: ymd } });
+const rowDates = () => Array.from(document.querySelectorAll("tbody tr[data-date]")).map((tr) => tr.getAttribute("data-date"));
 const savePost = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: /Save & Post/ }));
 
 beforeEach(() => {
@@ -103,9 +104,8 @@ describe("a page with no date (ND-01 ... ND-04)", () => {
     expect(confirm()).toBeEnabled();
     await user.click(confirm());
     await screen.findAllByPlaceholderText("Customer…");
-    const dates = (document.querySelectorAll('tbody input[type="date"]') as NodeListOf<HTMLInputElement>);
-    expect(dates.length).toBeGreaterThan(0);
-    dates.forEach((d) => expect(d.value).toBe("2026-10-17"));
+    expect(rowDates()).toEqual(["17-10-2026", "17-10-2026"]);
+    expect(screen.getAllByTestId("date-group").map((g) => g.textContent)).toEqual(["17 Oct 2026"]);
     await savePost(user);
     await waitFor(() => expect(ocr.submit).toHaveBeenCalled());
     expect(ocr.submit.mock.calls[0][0].records.map((r: { collection_date: string }) => r.collection_date)).toEqual(["17-10-2026", "17-10-2026"]);
@@ -142,9 +142,9 @@ describe("a page with some dates missing (ND-05, ND-06)", () => {
     pick(within(panel()).getByTestId("date-missing"), "2026-10-18");
     await user.click(confirm());
     await screen.findAllByPlaceholderText("Customer…");
-    const dates = Array.from(document.querySelectorAll('tbody input[type="date"]') as NodeListOf<HTMLInputElement>).map((d) => d.value);
-    expect(dates.filter((d) => d === "2026-10-16")).toHaveLength(1);
-    expect(dates.filter((d) => d === "2026-10-18")).toHaveLength(2);
+    const dates = rowDates();
+    expect(dates.filter((d) => d === "16-10-2026")).toHaveLength(1);
+    expect(dates.filter((d) => d === "18-10-2026")).toHaveLength(2);
   });
 
   it("every row dated: nothing changes - no extra card, Confirm is enabled at once (ND-06)", async () => {
@@ -160,9 +160,10 @@ describe("a date removed later in the review stage (ND-07)", () => {
     const { user } = await extract(ROWS("17-10-2026"));
     await user.click(confirm());
     await screen.findAllByPlaceholderText("Customer…");
-    const first = document.querySelector('tbody input[type="date"]') as HTMLInputElement;
-    pick(first, "");
+    await user.click(screen.getAllByRole("button", { name: "Edit date" })[0]);
+    pick(screen.getByLabelText("Row date"), "");
     expect(screen.getAllByPlaceholderText("Customer…").length).toBe(2);            // still showing
+    expect(screen.getByText(/^No date - set it/)).toBeInTheDocument();              // the empty date gets its own red header
     await savePost(user);
     expect(ocr.submit).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/date/i));
@@ -178,5 +179,65 @@ describe("on a phone (ND-08)", () => {
     pick(screen.getByTestId("date-missing"), "2026-10-17");
     await user.click(confirm());
     await waitFor(() => expect(screen.queryByText("No date found")).toBeNull());
+  });
+});
+
+// ── the review table: the date is the group header, edited from the row's calendar button; the row number shows confidence ──
+describe("review table layout (ND-09 ... ND-12)", () => {
+  const review = async (records: object[]) => {
+    const { user } = await extract(records);
+    await user.click(confirm());
+    await screen.findAllByPlaceholderText("Customer…");
+    return user;
+  };
+
+  it("has no Date or Conf. column; every run of one date gets a header, the first one too (ND-09)", async () => {
+    await review([
+      record({ customer_name: "Selvam", customer_id: 1, match_source: "fuzzy", collection_date: "16-10-2026" }),
+      record({ customer_name: "Kannan", customer_id: 2, match_source: "fuzzy", collection_date: "16-10-2026" }),
+      record({ customer_name: "Anbu", customer_id: 3, match_source: "fuzzy", collection_date: "18-10-2026" }),
+    ]);
+    const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers).not.toContain("Date");
+    expect(headers).not.toContain("Conf.");
+    expect(screen.getAllByTestId("date-group").map((g) => g.textContent)).toEqual(["16 Oct 2026", "18 Oct 2026"]);
+    expect(document.querySelectorAll('tbody input[type="date"]')).toHaveLength(0);   // no date box until asked for
+  });
+
+  it("the calendar button edits only that row's date, and Enter closes the editor (ND-10)", async () => {
+    const user = await review(ROWS("17-10-2026"));
+    await user.click(screen.getAllByRole("button", { name: "Edit date" })[1]);
+    const box = screen.getByLabelText("Row date") as HTMLInputElement;
+    expect(box.value).toBe("2026-10-17");
+    pick(box, "2026-10-19");
+    expect(rowDates()).toEqual(["17-10-2026", "19-10-2026"]);
+    expect(screen.getAllByTestId("date-group").map((g) => g.textContent)).toEqual(["17 Oct 2026", "19 Oct 2026"]);
+    fireEvent.keyDown(screen.getByLabelText("Row date"), { key: "Enter" });
+    expect(screen.queryByTestId("date-edit-row")).toBeNull();
+  });
+
+  it("only one date editor is open at a time; the same button closes it (ND-11)", async () => {
+    const user = await review(ROWS("17-10-2026"));
+    const [a, b] = screen.getAllByRole("button", { name: "Edit date" });
+    await user.click(a);
+    await user.click(b);
+    expect(screen.getAllByTestId("date-edit-row")).toHaveLength(1);
+    await user.click(screen.getAllByRole("button", { name: "Edit date" })[1]);
+    expect(screen.queryByTestId("date-edit-row")).toBeNull();
+  });
+
+  it("the row number shows the confidence: quiet when sure, amber / red when not; the header counts the rows to check (ND-12)", async () => {
+    await review([
+      record({ customer_name: "Selvam", customer_id: 1, match_source: "fuzzy", confidence_score: 0.99 }),
+      record({ customer_name: "Kannan", customer_id: 2, match_source: "fuzzy", confidence_score: 0.9 }),
+      record({ customer_name: "Anbu", customer_id: 3, match_source: "fuzzy", confidence_score: 0.7 }),
+    ]);
+    const nums = screen.getAllByTestId("row-num");
+    expect(nums[0].className).toMatch(/text-muted-foreground/);
+    expect(nums[0]).not.toHaveAttribute("data-check");
+    expect(nums[1].className).toMatch(/text-amber-500/);
+    expect(nums[1]).toHaveAttribute("title", expect.stringContaining("90% confidence"));
+    expect(nums[2].className).toMatch(/text-red-500/);
+    expect(screen.getByTestId("to-check")).toHaveTextContent("2 to check");
   });
 });
