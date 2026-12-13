@@ -17,6 +17,7 @@ import {
 import { customersApi, nameMappingsApi, transactionsApi, upiApi } from "@/services/api";
 import { Switch } from "@/components/ui/Switch";
 import { CopyKindModal } from "@/components/customers/CopyKindModal";
+import { runningTotals } from "@/utils/runningBalance";
 import { CloseOldAccountModal } from "@/components/customers/CloseOldAccountModal";
 import { newCarryRun, runCarry, undoCarry, type CarryOptions, type CarryRun, type CustomerSaveOptions } from "@/utils/customerCarry";
 import toast from "react-hot-toast";
@@ -665,6 +666,9 @@ export function CustomerDetailModal({ customer, product, onClose }: {
   const iopC2 = customer as IopCustomer;
   const iopOutstanding = Number(iopC2.outstanding_balance ?? 0) + principalTakenBack;
 
+  // as of each transaction: the total paid so far and the balance left (oldest first; see utils/runningBalance)
+  const running = runningTotals(txns, product, { loanAmount, outstandingNow: product === "edi" ? ediOutstanding : iopOutstanding });
+
   const statsCards = [
     { label: "Loan Start",   value: fmtDate(customer.loan_start_date) },
     { label: "Loan Amount",  value: fmtAmt(loanAmount) },
@@ -710,7 +714,7 @@ export function CustomerDetailModal({ customer, product, onClose }: {
 
   return (
     <>
-      <Modal open onClose={onClose} title={modalTitle} className="max-w-2xl">
+      <Modal open onClose={onClose} title={modalTitle} className="max-w-3xl">
         <div className="space-y-4">
           {subTitle && <p className="text-sm text-muted-foreground -mt-1">{subTitle}</p>}
 
@@ -815,6 +819,8 @@ export function CustomerDetailModal({ customer, product, onClose }: {
                   </th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Date</th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Amount</th>
+                  <th className="px-3 py-2.5 text-right text-xs font-medium text-muted-foreground" title="Total paid up to this transaction">Total Paid</th>
+                  <th className="px-3 py-2.5 text-right text-xs font-medium text-muted-foreground" title="Still to pay after this transaction">Balance</th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Mode</th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium text-muted-foreground">Status</th>
                 </tr>
@@ -823,13 +829,13 @@ export function CustomerDetailModal({ customer, product, onClose }: {
                 {isLoading ? (
                   [...Array(4)].map((_, i) => (
                     <tr key={i} className="border-b border-border/50">
-                      {[...Array(5)].map((_, j) => (
+                      {[...Array(7)].map((_, j) => (
                         <td key={j} className="px-4 py-3"><div className="h-4 bg-secondary rounded animate-pulse" /></td>
                       ))}
                     </tr>
                   ))
                 ) : filteredTxns.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground text-xs">No transactions found</td></tr>
+                  <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground text-xs">No transactions found</td></tr>
                 ) : (
                   filteredTxns.map((t, i) => (
                     <tr key={t.transaction_id} data-testid="txn-row" className={`border-b border-border/50 hover:bg-secondary/30 ${selected.has(t.transaction_id) ? "bg-destructive/5" : ""}`}>
@@ -840,6 +846,15 @@ export function CustomerDetailModal({ customer, product, onClose }: {
                       </td>
                       <td className="px-4 py-2.5 text-muted-foreground">{fmtDate(t.collection_date)}</td>
                       <td className="px-4 py-2.5 font-medium text-foreground">{fmtAmt(Number(t.amount))}</td>
+                      {(() => {
+                        const r = running.get(t.transaction_id);
+                        return (
+                          <>
+                            <td data-testid="txn-total-paid" className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">{r ? fmtAmt(r.paid) : "—"}</td>
+                            <td data-testid="txn-balance" className={`px-3 py-2.5 text-right tabular-nums ${r && r.balance < 0 ? "text-red-500" : "text-foreground"}`}>{r ? fmtAmt(r.balance) : "—"}</td>
+                          </>
+                        );
+                      })()}
                       <td className="px-4 py-2.5 text-muted-foreground capitalize">{(t.payment_mode ?? "").toLowerCase()}</td>
                       <td className="px-4 py-2.5">
                         <span className={`text-xs font-semibold ${t.payment_status === "PAID" ? "text-green-500" : "text-amber-500"}`}>

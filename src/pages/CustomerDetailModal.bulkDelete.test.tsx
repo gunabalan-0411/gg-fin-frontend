@@ -175,3 +175,39 @@ describe("select rows and delete them (TD)", () => {
     expect(screen.queryByTestId("txn-selection-bar")).not.toBeInTheDocument();
   });
 });
+
+describe("total paid and balance as of each transaction (RB)", () => {
+  const col = (id: string) => screen.getAllByTestId(id).map((e) => e.textContent);
+
+  it("RB-01 EDI: newest first like the list, worked out oldest first; the unpaid row moves nothing", async () => {
+    renderModal();
+    await screen.findAllByTestId("txn-row");
+    // rows: 09-10 200, 08-10 200, 06-10 200, 05-10 1500, 04-10 500 UNPAID; loan 15,000
+    expect(col("txn-total-paid")).toEqual(["₹2,100", "₹1,900", "₹1,700", "₹1,500", "₹0"]);
+    expect(col("txn-balance")).toEqual(["₹12,900", "₹13,100", "₹13,300", "₹13,500", "₹15,000"]);
+  });
+
+  it("RB-02 Paid Only keeps the same figures (they do not depend on the filter)", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await screen.findAllByTestId("txn-row");
+    await user.click(screen.getByRole("button", { name: "Paid Only" }));
+    expect(col("txn-balance")).toEqual(["₹12,900", "₹13,100", "₹13,300", "₹13,500"]);
+  });
+
+  it("RB-03 IOP: the newest row equals Outstanding; principal moves the balance, interest does not", async () => {
+    api.iopTransactions.mockResolvedValue({ data: [tx(21, "2026-10-21", 600, "PAID", 2500), tx(20, "2026-10-11", 600, "PAID", 0)] });
+    renderModal("iop");
+    await screen.findAllByTestId("txn-row");
+    expect(col("txn-total-paid")).toEqual(["₹1,200", "₹600"]);
+    expect(col("txn-balance")).toEqual(["₹7,500", "₹10,000"]);
+  });
+
+  it("RB-04 an overpaid balance shows in red", async () => {
+    api.ediTransactions.mockResolvedValue({ data: [tx(31, "2026-10-02", 16000), tx(30, "2026-10-01", 1000)] });
+    renderModal();
+    await screen.findAllByTestId("txn-row");
+    expect(col("txn-balance")).toEqual(["₹-2,000", "₹14,000"]);
+    expect(screen.getAllByTestId("txn-balance")[0].className).toMatch(/text-red-500/);
+  });
+});
