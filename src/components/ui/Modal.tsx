@@ -14,6 +14,11 @@ interface ModalProps {
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
 }
 
+/** A press on something marked `data-dialog-passthrough` (e.g. the OCR snippet column beside the Customer step) does not close the dialog. */
+const keepOpenForPassthrough = (e: { target: EventTarget | null; preventDefault: () => void }) => {
+  if ((e.target as Element | null)?.closest?.("[data-dialog-passthrough]")) e.preventDefault();
+};
+
 export function Modal({ open, onClose, title, children, className, onEscapeKeyDown }: ModalProps) {
   const isMobile = useIsMobile();
 
@@ -26,6 +31,7 @@ export function Modal({ open, onClose, title, children, className, onEscapeKeyDo
           /* Mobile: bottom sheet slides up from bottom */
           <Dialog.Content
             onEscapeKeyDown={onEscapeKeyDown}
+            onInteractOutside={keepOpenForPassthrough}
             className="fixed bottom-0 left-0 right-0 z-50 w-full rounded-t-2xl border-t border-border bg-card shadow-2xl focus:outline-none"
             style={{ paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
           >
@@ -55,12 +61,15 @@ export function Modal({ open, onClose, title, children, className, onEscapeKeyDo
           /* Desktop: centered dialog */
           <Dialog.Content
             onEscapeKeyDown={onEscapeKeyDown}
+            onInteractOutside={keepOpenForPassthrough}
             className={cn(
               "fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2",
               "w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl",
               "focus:outline-none",
               className
             )}
+            // --dialog-left-inset: room taken on the left (the snippet column); the dialog centres in what is left
+            style={{ left: "calc(50% + var(--dialog-left-inset, 0px) / 2)" }}
           >
             <div className="flex items-center justify-between mb-5">
               <Dialog.Title className="text-base font-semibold text-foreground">

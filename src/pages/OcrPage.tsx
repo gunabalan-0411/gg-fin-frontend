@@ -26,6 +26,7 @@ import {
   Redo2,
   PenLine,
   CalendarDays,
+  Scissors,
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/useBreakpoint";
 import { ocrApi, upiApi, customersApi, nameMappingsApi, trainingDataApi, type UpiPairing } from "@/services/api";
@@ -46,12 +47,13 @@ import {
 import { CustomerCombobox, type ComboboxPick, type Suggestion } from "@/components/ocr/CustomerCombobox";
 import { NameMappingModal } from "@/components/NameMappingModal";
 import { ScanOverlay } from "@/components/ocr/ScanOverlay";
+import { SnippableImage } from "@/components/ocr/SnippableImage";
 import { usePageInk } from "@/hooks/usePageInk";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   clearedCustomer, MappingEditButton, MatchBadge, RememberBanner, pickPatch, type RowMappingFields,
 } from "@/components/ocr/rowMapping";
-import type { IopSplitCheck, MappingCandidate, MappingKind } from "@/types";
+import type { IopSplitCheck, MappingCandidate, MappingKind, OcrSnippet } from "@/types";
 import { ImageCropModal } from "@/components/ImageCropModal";
 import toast from "react-hot-toast";
 import { BrandMark } from "@/components/BrandMark";
@@ -1036,6 +1038,7 @@ export default function OcrPage() {
   const autoApplied = useRef<Set<number>>(new Set());                    // UPI payments already applied by themselves once: an Undo must stick
   const [upiTargetUid, setUpiTargetUid] = useState<string | null>(null);   // the row marked paid online the highlighted UPI transactions are for
   const [remapConfirm, setRemapConfirm] = useState<{ txn: UpiTxn; rowUid: string; owner: VpaOwner } | null>(null);
+  const [snippets, setSnippets] = useState<OcrSnippet[]>([]);                          // parts of the page cut out for the Customer step
   const [dateEditUid, setDateEditUid] = useState<string | null>(null);                 // desktop review: the row whose date editor is open
   const [splitOpen, setSplitOpen] = useState<Set<string>>(new Set());                    // IOP rows whose principal / interest split is expanded
   const [splitChecks, setSplitChecks] = useState<Record<string, IopSplitCheck>>({});          // the server's check of those splits, by row
@@ -1162,6 +1165,7 @@ export default function OcrPage() {
       setPageImageB64(null);
       setPageRows({});
       setPageUpiTxns({});
+      setSnippets([]);                                       // a new file: the old snippets belong to the old one
       resetPairings();
       setTrainingOn(true);                                       // a new file starts with "Save data for training" ON
       setWfStep(1);
@@ -1533,7 +1537,7 @@ export default function OcrPage() {
   const reset = () => {
     setSessionId(null); setPageImageB64(null); setPageRows({}); setPageUpiTxns({});
     setTotalPages(0); setPageIndex(0); setUploadError(null); setExtractError(null);
-    resetPairings(); setTrainingOn(true);
+    resetPairings(); setTrainingOn(true); setSnippets([]);
     setWfStep(1); setWfDone(new Set()); setWfSkipped(new Set());
   };
 
@@ -2146,6 +2150,8 @@ export default function OcrPage() {
             onDone={() => wfComplete(6, 7)}
             onSkip={() => wfSkipStep(6, 7)}
             onSkipAll={() => wfSkipAll(6)}
+            snippets={snippets}
+            onRemoveSnippet={(id) => setSnippets((s) => s.filter((x) => x.id !== id))}
           />
         )}
         {wfStep === 7 && (
@@ -2354,6 +2360,12 @@ export default function OcrPage() {
                       <ZoomIn className="h-3 w-3" />
                     </button>
                   </div>
+                  {/* Snipping hint */}
+                  <span data-testid="snip-hint" title="Double-click and keep the button down on the page, drag a box, let go - then Save or Delete. Saved snippets show in the Customer step."
+                    className="hidden lg:flex items-center gap-1 text-[10.5px] text-muted-foreground">
+                    <Scissors className="h-3 w-3" />
+                    Double-click &amp; drag to snip{snippets.length > 0 && <> · <b className="text-foreground/80">{snippets.length} saved</b></>}
+                  </span>
                   {/* Overlays toggle */}
                   <div className="flex items-center gap-1 bg-muted rounded-lg px-0.5 py-0.5">
                     <button title="Overlays" className="flex items-center justify-center h-6 w-6 rounded-md bg-card text-foreground shadow-sm transition-colors">
@@ -2386,13 +2398,15 @@ export default function OcrPage() {
                   <p className="text-sm">Loading page…</p>
                 </div>
               ) : pageImageB64 ? (
-                <div
+                <SnippableImage
+                  src={`data:image/png;base64,${pageImageB64}`}
+                  alt={`Page ${pageIndex + 1}`}
+                  onSnip={(dataUrl) => setSnippets((s) => [...s, { id: `${Date.now()}-${s.length}`, dataUrl, page: pageIndex + 1 }])}
                   className="relative m-6 shadow-2xl rounded-sm overflow-hidden bg-white flex-shrink-0"
                   style={{ transform: `scale(${zoom})`, transformOrigin: "top center", width: 560 }}
                 >
-                  <img src={`data:image/png;base64,${pageImageB64}`} alt={`Page ${pageIndex + 1}`} className="w-full" />
                   {scanOverlay}
-                </div>
+                </SnippableImage>
               ) : (
                 <div className="flex flex-col items-center justify-center gap-4 py-24 text-muted-foreground">
                   <ImageIcon className="h-12 w-12 opacity-20" />
@@ -2894,6 +2908,8 @@ export default function OcrPage() {
           onDone={() => wfComplete(6, 7)}
           onSkip={() => wfSkipStep(6, 7)}
           onSkipAll={() => wfSkipAll(6)}
+          snippets={snippets}
+          onRemoveSnippet={(id) => setSnippets((s) => s.filter((x) => x.id !== id))}
         />
       )}
       {wfStep === 7 && (

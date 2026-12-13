@@ -114,6 +114,9 @@ export interface PersonalAction {
   balance?: number | string | null;
   is_done: boolean;
 }
+/** A part of the OCR page image cut out by the user (kept in memory for the session), shown in the Customer Management step. */
+export interface OcrSnippet { id: string; dataUrl: string; page: number }
+
 export type PersonalRecordKind = "savings" | "lends" | "borrows" | "gifts" | "investments" | "actions";
 
 export interface Expense {
