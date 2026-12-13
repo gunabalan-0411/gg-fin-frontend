@@ -753,12 +753,6 @@ function OcrTableRow({
             <span className="ml-auto flex-shrink-0"><MappingEditButton row={row} onOpen={onOpenMapping} /></span>
           </span>
         )}
-        {row.customer_id && balanceAfter != null && (
-          <span data-testid="row-balance" title="Balance after the money entered on this page (unpaid online rows not counted)"
-            className={`block px-1.5 pb-0.5 text-[10px] leading-tight ${balanceAfter < 0 ? "text-red-500" : "text-muted-foreground/75"}`}>
-            Bal: <span className="font-mono">₹{balanceAfter.toLocaleString("en-IN")}</span>
-          </span>
-        )}
       </td>
 
       {/* Product */}
@@ -845,6 +839,13 @@ function OcrTableRow({
               hover:bg-muted focus:bg-card focus:shadow-[0_0_0_2px_hsl(var(--foreground))] focus:px-1.5 focus:rounded transition-all"
           />
         </div>
+        {/* under the amount: the customer's balance after the money entered on this page */}
+        {row.customer_id && balanceAfter != null && (
+          <span data-testid="row-balance" title="Balance after the money entered on this page (unpaid online rows not counted)"
+            className={`block whitespace-nowrap px-1.5 pt-0.5 text-[10px] leading-tight ${balanceAfter < 0 ? "text-red-500" : "text-muted-foreground/75"}`}>
+            Bal: <span className="font-mono">₹{balanceAfter.toLocaleString("en-IN")}</span>
+          </span>
+        )}
       </td>
 
       {/* Edit the date (it is shown as the group header, not a column) + Delete */}

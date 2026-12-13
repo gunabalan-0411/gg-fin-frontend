@@ -308,5 +308,8 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     expect(screen.getAllByTestId("row-balance").map((e) => e.textContent)).toEqual(["Bal: ₹78,945", "Bal: ₹-500", "Bal: ₹30,000"]);   // IOP interest does not reduce it
     expect(screen.getAllByTestId("row-balance")[1].className).toMatch(/text-red-500/);       // paid more than owed
     expect(cust.getEdi).toHaveBeenCalledTimes(2);                                             // once per customer
+    const bal = screen.getAllByTestId("row-balance")[0];
+    expect(bal.closest("td")!.querySelector('input[type="number"]')).not.toBeNull();         // under the amount, in the Amount column
+    expect(bal.closest("td")!.contains(screen.getAllByTestId("db-customer")[0])).toBe(false);
   });
 });
