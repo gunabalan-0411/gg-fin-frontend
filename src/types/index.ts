@@ -301,6 +301,8 @@ export interface MappingCandidate {
   exact: boolean;
   use_count: number;
   also: { source: MappingKind; word: string; mapping_id: number }[];
+  loan_start_date?: string | null;   // yyyy-mm-dd, shown under the name for IOP rows
+  frequency?: number | null;         // IOP: days between interest collections
 }
 
 /** Which mapping row a row's customer was picked through (so usage is counted when the row is saved). */

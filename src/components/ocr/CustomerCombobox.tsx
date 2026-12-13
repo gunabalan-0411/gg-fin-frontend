@@ -5,7 +5,25 @@ import type { MappingCandidate, MappingKind, MappingRef } from "@/types";
 import { SourceBadge } from "@/components/ocr/SourceBadge";
 import { KIND_LABEL, flattenDropdown } from "@/utils/nameMapping";
 
-export type Suggestion = { id: number; name: string; score: number; balance?: number };
+export type Suggestion = {
+  id: number; name: string; score: number; balance?: number;
+  frequency?: number | null;              // IOP: days between interest collections (10 / 20 / 30 ...)
+  loanStart?: string | null;              // the loan's start date, yyyy-mm-dd
+};
+
+/** IOP rows: "10 days · 03-04-2026" after the id - how often interest is collected and when the loan was given. */
+function IopFacts({ frequency, loanStart }: { frequency?: number | null; loanStart?: string | null }) {
+  const d = loanStart ? loanStart.split("-") : null;
+  return (
+    <>
+      {frequency != null && (
+        <> · <span data-testid="option-frequency" title="Interest collected every N days"
+          className="rounded bg-orange-500/15 px-1 font-semibold text-orange-700 dark:text-orange-400">{Number(frequency)} days</span></>
+      )}
+      {d && d.length === 3 && <> · <span data-testid="option-loan-date" title="Loan start date">{`${d[2]}-${d[1]}-${d[0]}`}</span></>}
+    </>
+  );
+}
 
 /** The slice of an OCR row the dropdown needs. */
 export interface ComboboxRow {
@@ -190,6 +208,7 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
         <span className="block font-medium truncate">{s.name}</span>
         <span data-testid="option-id" className="block text-[10px] font-mono text-muted-foreground truncate">
           #{s.id}{s.balance != null ? ` · ₹${Number(s.balance).toLocaleString("en-IN")}` : ""}
+          {row.product_type === "IOP" && <IopFacts frequency={s.frequency} loanStart={s.loanStart} />}
         </span>
       </span>
       <span className={`text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 font-semibold ${compact ? "font-mono" : ""} ${scorePillClass(s.score, !!compact)}`}>
@@ -212,7 +231,9 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
       >
         <span className="min-w-0">
           <span className="block font-medium truncate">{c.name}</span>
-          <span className="block text-[10px] text-muted-foreground truncate"><span data-testid="option-id" className="font-mono">#{c.id}</span> · via “{c.matched_word}”</span>
+          <span className="block text-[10px] text-muted-foreground truncate"><span data-testid="option-id" className="font-mono">#{c.id}</span> · via “{c.matched_word}”
+            {row.product_type === "IOP" && <IopFacts frequency={c.frequency} loanStart={c.loan_start_date} />}
+          </span>
         </span>
         <span className="flex items-center gap-1 flex-shrink-0">
           <SourceBadge source={c.source} />

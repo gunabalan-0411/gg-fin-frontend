@@ -1646,6 +1646,8 @@ export default function OcrPage() {
           name: item.customer_name ?? item.name ?? "",
           // /api/upi/fuzzy-suggest scores are 0–100 (UpiPage relies on that); this dropdown works on 0–1 like /api/ocr/extract
           score: (item.score ?? 80) / 100,
+          frequency: item.frequency ?? null,                 // IOP: shown beside the name ("10 days")
+          loanStart: item.loan_start_date ?? null,
         }));
     } catch { return []; }
   };

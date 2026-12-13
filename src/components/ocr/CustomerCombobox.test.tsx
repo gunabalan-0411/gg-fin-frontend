@@ -256,3 +256,35 @@ describe("the customer id under each name (CI-01, CI-02)", () => {
     expect(screen.getByTestId("mapped-option")).toHaveTextContent("via “raj”");
   });
 });
+
+describe("IOP: interest frequency and loan date beside each name (CI-03 ... CI-05)", () => {
+  it("typing on an IOP row: every match shows how often interest is collected and the loan date (CI-03)", async () => {
+    const fetchSuggestions = vi.fn(async () => [
+      { id: 306, name: "sakthivel", score: 1, frequency: 10, loanStart: "2026-04-03" },
+      { id: 411, name: "sakthivel", score: 1, frequency: 30, loanStart: "2026-07-15" },
+    ] as Suggestion[]);
+    const fetchMappingSuggestions = vi.fn(async () => [mapped({ id: 306, name: "sakthivel", matched_word: "Mechanic Sakthivel", frequency: 10, loan_start_date: "2026-04-03" })]);
+    render(<Harness calls={[]} initial={{ customer_name: "", product_type: "IOP" }} fetchSuggestions={fetchSuggestions} fetchMappingSuggestions={fetchMappingSuggestions} />);
+    const user = await open();
+    await user.type(screen.getByRole("textbox"), "sakthivel");
+    await waitFor(() => expect(screen.getAllByTestId("fuzzy-option")).toHaveLength(2));
+    const lines = screen.getAllByTestId("fuzzy-option").map((o) => within(o).getByTestId("option-id").textContent);
+    expect(lines).toEqual(["#306 · 10 days · 03-04-2026", "#411 · 30 days · 15-07-2026"]);
+    expect(within(screen.getByTestId("mapped-option")).getByTestId("option-frequency")).toHaveTextContent("10 days");
+    expect(within(screen.getByTestId("mapped-option")).getByTestId("option-loan-date")).toHaveTextContent("03-04-2026");
+  });
+
+  it("an EDI row shows neither (CI-04)", async () => {
+    render(<Harness calls={[]} initial={{ customer_suggestions: [{ id: 5, name: "Selvam", score: 1, frequency: 10, loanStart: "2026-04-03" }] }} />);
+    await open();
+    expect(screen.queryByTestId("option-frequency")).toBeNull();
+    expect(screen.queryByTestId("option-loan-date")).toBeNull();
+  });
+
+  it("unknown values are just left out (CI-05)", async () => {
+    render(<Harness calls={[]} initial={{ product_type: "IOP", customer_suggestions: [{ id: 7, name: "Ravi", score: 1, frequency: null, loanStart: "2026-01-09" }] }} />);
+    await open();
+    expect(screen.queryByTestId("option-frequency")).toBeNull();
+    expect(screen.getByTestId("option-loan-date")).toHaveTextContent("09-01-2026");
+  });
+});
