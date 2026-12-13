@@ -94,6 +94,7 @@ describe("snippets on the OCR page", () => {
     await user.click(await screen.findByTitle("Proceed to UPI step"));
     await user.click(await screen.findByTitle("Proceed to Expense step"));
     await user.click(await screen.findByRole("button", { name: "skip expenses" }));
+    await user.click(within(await screen.findByTestId("extra-panel")).getByRole("button", { name: "Skip" }));   // step 6: extra money
     const step = await screen.findByTestId("customer-step");
     expect(within(step).getAllByRole("img").map((i) => i.getAttribute("src"))).toEqual(["data:image/png;base64,ONE", "data:image/png;base64,TWO"]);
     expect(within(step).getAllByRole("img")[0]).toHaveAttribute("alt", "given 1");
@@ -108,6 +109,7 @@ describe("snippets on the OCR page", () => {
     await user.click(await screen.findByTitle("Proceed to UPI step"));
     await user.click(await screen.findByTitle("Proceed to Expense step"));
     await user.click(await screen.findByRole("button", { name: "skip expenses" }));
+    await user.click(within(await screen.findByTestId("extra-panel")).getByRole("button", { name: "Skip" }));   // step 6: extra money
     await user.click(within(await screen.findByTestId("customer-step")).getByRole("button", { name: "remove first" }));
     expect(within(screen.getByTestId("customer-step")).getAllByRole("img").map((i) => i.getAttribute("src"))).toEqual(["data:image/png;base64,TWO"]);
     expect(screen.getByTestId("snip-hint")).toHaveTextContent("1 saved");

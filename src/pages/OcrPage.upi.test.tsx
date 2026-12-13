@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), loading: vi.fn(() => "t") }) }));
-// the real overlay is a customer-management screen; here it is just a button that finishes step 6
+// the real overlay is a customer-management screen; here it is just a button that finishes step 7
 vi.mock("@/components/CustomerStepOverlay", () => ({
   CustomerStepOverlay: ({ onDone }: { onDone: () => void }) => <button onClick={onDone}>Customers done</button>,
 }));
@@ -639,7 +639,8 @@ describe("Submit (UP-06, TD-01, TD-05, TD-08)", () => {
   async function openFinalSummary() {
     const { user } = await reachUpiStep();
     await user.click(screen.getByTestId("upi-continue"));                         // 4 UPI -> 5 Expenses
-    await user.click(await screen.findByRole("button", { name: "Skip" }));         // 5 -> 6 Customers (a stub with one button)
+    await user.click(await screen.findByRole("button", { name: "Skip" }));         // 5 Expenses -> 6 Extra money
+    await user.click(within(await screen.findByTestId("extra-panel")).getByRole("button", { name: "Skip" }));   // 6 -> 7 Customers (a stub with one button)
     await user.click(await screen.findByRole("button", { name: "Customers done" }));
     const dialog = (await screen.findByText("Final Summary")).closest("div.max-w-lg") as HTMLElement;
     return { user, dialog };

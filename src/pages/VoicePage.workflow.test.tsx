@@ -16,6 +16,13 @@ vi.mock("@/components/expenses/ExpenseStepPanel", () => ({
     </div>
   ),
 }));
+vi.mock("@/components/expenses/ExtraMoneyStepPanel", () => ({
+  ExtraMoneyStepPanel: (p: { dates: string[]; onDone: () => void; onSkip: () => void; onSkipAll: () => void }) => (
+    <div data-testid="extra-step" data-dates={p.dates.join(",")}>
+      <button onClick={p.onDone}>Extra done</button><button onClick={p.onSkip}>Skip extra</button><button onClick={p.onSkipAll}>Skip all from extra</button>
+    </div>
+  ),
+}));
 vi.mock("@/components/CustomerStepOverlay", () => ({
   CustomerStepOverlay: (p: { onDone: () => void; onSkip: () => void; onSkipAll: () => void }) => (
     <div data-testid="customer-step"><button onClick={p.onDone}>Customers done</button><button onClick={p.onSkip}>Skip customers</button></div>
@@ -293,7 +300,7 @@ describe("the Entered / All view (VW-10 ... VW-12)", () => {
   });
 });
 
-describe("after Submit: that day's expenses, then customers (VW-13 ... VW-15)", () => {
+describe("after Submit: that day's expenses, extra money, then customers (VW-13 ... VW-15)", () => {
   it("the expense panel opens by itself for the day that was submitted (VW-13)", async () => {
     const user = userEvent.setup();
     renderVoice();
@@ -314,6 +321,9 @@ describe("after Submit: that day's expenses, then customers (VW-13 ... VW-15)", 
     await user.click(submit());
     await user.click(await screen.findByRole("button", { name: "Expenses done" }));
     expect(screen.queryByTestId("expense-step")).toBeNull();
+    expect(await screen.findByTestId("extra-step")).toHaveAttribute("data-dates", "17-10-2026");    // then the day's extra money
+    expect(screen.queryByTestId("customer-step")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Extra done" }));
     await user.click(await screen.findByRole("button", { name: "Skip customers" }));
     expect(screen.queryByTestId("customer-step")).toBeNull();
     expect(screen.queryByTestId("expense-step")).toBeNull();
@@ -326,12 +336,14 @@ describe("after Submit: that day's expenses, then customers (VW-13 ... VW-15)", 
     type("Selvam", "400");
     await user.click(submit());
     await user.click(await screen.findByRole("button", { name: "Skip expenses" }));
+    await user.click(await screen.findByRole("button", { name: "Skip extra" }));
     expect(await screen.findByTestId("customer-step")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Customers done" }));
     type("Selvam", "500");                                                                         // a second round of the same day
     await user.click(submit());
     await user.click(await screen.findByRole("button", { name: "Skip all steps" }));
     expect(screen.queryByTestId("expense-step")).toBeNull();
+    expect(screen.queryByTestId("extra-step")).toBeNull();
     expect(screen.queryByTestId("customer-step")).toBeNull();
   });
 

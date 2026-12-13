@@ -219,7 +219,7 @@ export function CustomerStepOverlay({
       <div className="flex items-center gap-3 px-4 h-14 border-b border-border bg-secondary/60 flex-shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
-            <span className="text-[11px] font-bold text-background">6</span>
+            <span className="text-[11px] font-bold text-background">7</span>
           </div>
           <div>
             <p className="text-sm font-semibold leading-tight">Customer Management</p>

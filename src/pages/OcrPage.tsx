@@ -37,6 +37,7 @@ import { IopSplitPanel, SplitToggle } from "@/components/ocr/IopSplitPanel";
 import { balanceAfterDay } from "@/utils/ocrBalance";
 import { canSplit, checkRecords, isSplit, localSplitIssue, principalOf, wantsCheck } from "@/utils/iopSplit";
 import { ExpenseStepPanel } from "@/components/expenses/ExpenseStepPanel";
+import { ExtraMoneyStepPanel } from "@/components/expenses/ExtraMoneyStepPanel";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { buildOcrTrainingRows, ocrFormData, trainingErrorMessage } from "@/utils/trainingData";
@@ -881,15 +882,16 @@ function OcrTableRow({
 }
 
 // ── Workflow ──────────────────────────────────────────────────────────────────
-type WfStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+type WfStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 const WF_STEPS: { n: WfStep; label: string; desc: string }[] = [
   { n: 1, label: "Extract",  desc: "Choose page & run OCR" },
   { n: 2, label: "Dates",    desc: "Confirm extracted dates" },
   { n: 3, label: "Review",   desc: "Review & edit rows" },
   { n: 4, label: "UPI",      desc: "Match UPI payments" },
   { n: 5, label: "Expense",  desc: "Log daily expenses" },
-  { n: 6, label: "Customer", desc: "Add new customers" },
-  { n: 7, label: "Submit",   desc: "Final review & submit" },
+  { n: 6, label: "Extra",    desc: "Record extra money" },
+  { n: 7, label: "Customer", desc: "Add new customers" },
+  { n: 8, label: "Submit",   desc: "Final review & submit" },
 ];
 
 // ── FinalSummaryModal ─────────────────────────────────────────────────────────
@@ -922,7 +924,7 @@ function FinalSummaryModal({
         {/* Header */}
         <div className="flex items-center gap-3 px-5 py-3.5 bg-secondary border-b border-border flex-shrink-0">
           <div className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center flex-shrink-0">
-            <span className="text-[11px] font-bold text-background">7</span>
+            <span className="text-[11px] font-bold text-background">8</span>
           </div>
           <div>
             <p className="text-sm font-semibold">Final Summary</p>
@@ -1105,7 +1107,7 @@ export default function OcrPage() {
   }, []);
 
   const wfSkipAll = useCallback((from: WfStep) => {
-    const toSkip = ([5, 6, 7] as WfStep[]).filter((s) => s >= from);
+    const toSkip = ([5, 6, 7, 8] as WfStep[]).filter((s) => s >= from);
     setWfSkipped((prev) => new Set([...prev, ...toSkip]));
     setWfStep(null);
   }, []);
@@ -1407,7 +1409,7 @@ export default function OcrPage() {
   // After the Customer step (names / balances may have been edited) and after a submit (balances moved), ask again.
   const prevWfStep = useRef(wfStep);
   useEffect(() => {
-    if (prevWfStep.current === 6 && wfStep !== 6) setCustInfo({});
+    if (prevWfStep.current === 7 && wfStep !== 7) setCustInfo({});
     prevWfStep.current = wfStep;
   }, [wfStep]);
 
@@ -2238,16 +2240,25 @@ export default function OcrPage() {
             onSkipAll={() => wfSkipAll(5)}
           />
         )}
-        {wfStep === 6 && (
-          <CustomerStepOverlay
+        {wfStep === 6 && allExtractedDates.length > 0 && (
+          <ExtraMoneyStepPanel
+            dates={allExtractedDates}
+            isMobile={isMobile}
             onDone={() => wfComplete(6, 7)}
             onSkip={() => wfSkipStep(6, 7)}
             onSkipAll={() => wfSkipAll(6)}
+          />
+        )}
+        {wfStep === 7 && (
+          <CustomerStepOverlay
+            onDone={() => wfComplete(7, 8)}
+            onSkip={() => wfSkipStep(7, 8)}
+            onSkipAll={() => wfSkipAll(7)}
             snippets={snippets}
             onRemoveSnippet={(id) => setSnippets((s) => s.filter((x) => x.id !== id))}
           />
         )}
-        {wfStep === 7 && (
+        {wfStep === 8 && (
           <FinalSummaryModal
             rows={rows}
             totalAmount={totalAmount}
@@ -2257,7 +2268,7 @@ export default function OcrPage() {
             trainingOn={trainingOn}
             onTrainingChange={setTrainingOn}
             onSubmit={handleSubmit}
-            onClose={() => wfSkipStep(7, null)}
+            onClose={() => wfSkipStep(8, null)}
           />
         )}
       </>
@@ -2390,9 +2401,9 @@ export default function OcrPage() {
                         className="ml-0.5 px-1.5 py-px rounded text-[9px] font-semibold bg-background/20 hover:bg-background/40 transition-colors"
                       >→</button>
                     )}
-                    {status === "active" && step.n === 7 && (
+                    {status === "active" && step.n === 8 && (
                       <button
-                        onClick={() => setWfStep(7)}
+                        onClick={() => setWfStep(8)}
                         title="Open final summary"
                         className="ml-0.5 px-1.5 py-px rounded text-[9px] font-semibold bg-background/20 hover:bg-background/40 transition-colors"
                       >↗</button>
@@ -2999,16 +3010,25 @@ export default function OcrPage() {
           onSkipAll={() => wfSkipAll(5)}
         />
       )}
-      {wfStep === 6 && (
-        <CustomerStepOverlay
+      {wfStep === 6 && allExtractedDates.length > 0 && (
+        <ExtraMoneyStepPanel
+          dates={allExtractedDates}
+          isMobile={isMobile}
           onDone={() => wfComplete(6, 7)}
           onSkip={() => wfSkipStep(6, 7)}
           onSkipAll={() => wfSkipAll(6)}
+        />
+      )}
+      {wfStep === 7 && (
+        <CustomerStepOverlay
+          onDone={() => wfComplete(7, 8)}
+          onSkip={() => wfSkipStep(7, 8)}
+          onSkipAll={() => wfSkipAll(7)}
           snippets={snippets}
           onRemoveSnippet={(id) => setSnippets((s) => s.filter((x) => x.id !== id))}
         />
       )}
-      {wfStep === 7 && (
+      {wfStep === 8 && (
         <FinalSummaryModal
           rows={rows}
           totalAmount={totalAmount}
@@ -3018,7 +3038,7 @@ export default function OcrPage() {
           trainingOn={trainingOn}
           onTrainingChange={setTrainingOn}
           onSubmit={handleSubmit}
-          onClose={() => wfSkipStep(7, null)}
+          onClose={() => wfSkipStep(8, null)}
         />
       )}
     </>

@@ -20,6 +20,7 @@ import { checkRecords, isSplit, localSplitIssue, principalOf, type SplitRow } fr
 import type { ProductType, VoiceEntry, VoiceAlternative, EdiCustomer, IopCustomer, EdiTransaction, IopTransaction, IopSplitCheck } from "@/types";
 import { BrandMark } from "@/components/BrandMark";
 import { ExpenseStepPanel } from "@/components/expenses/ExpenseStepPanel";
+import { ExtraMoneyStepPanel } from "@/components/expenses/ExtraMoneyStepPanel";
 import { CustomerStepOverlay } from "@/components/CustomerStepOverlay";
 import { gmailSyncError, gmailSyncOk } from "@/utils/upiSync";
 
@@ -76,7 +77,7 @@ export default function VoicePage() {
   const [upiExpanded, setUpiExpanded] = useState(false);
   const [view, setView] = useSessionState<"all" | "entered">("voice.view", "all");           // the table: every customer, or only those with an amount
   const [editingId, setEditingId] = useState<number | null>(null);                           // the amount box being typed in stays visible in the Entered view
-  const [post, setPost] = useState<{ step: "expense" | "customers"; date: string } | null>(null);   // what follows a Submit: that day's expenses, then customers
+  const [post, setPost] = useState<{ step: "expense" | "extra" | "customers"; date: string } | null>(null);   // what follows a Submit: that day's expenses, extra money, then customers
   const [refreshingUpi, setRefreshingUpi] = useState(false);
   const [showGoTop, setShowGoTop] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -821,11 +822,20 @@ export default function VoicePage() {
   const nonZeroCount = entriesFor("edi").length + entriesFor("iop").length;          // what Submit would save (both products)
   const tableTotal = rows.reduce((sum, r) => sum + Number(r.amount), 0);
 
-  // After a Submit: that day's expenses (the OCR page's own panel), then customer management - each can be skipped
+  // After a Submit: that day's expenses (the OCR page's own panel), extra money, then customer management - each can be skipped
   const postSubmit = (
     <>
       {post?.step === "expense" && (
         <ExpenseStepPanel
+          dates={[post.date.split("-").reverse().join("-")]}
+          isMobile={isMobile}
+          onDone={() => setPost({ step: "extra", date: post.date })}
+          onSkip={() => setPost({ step: "extra", date: post.date })}
+          onSkipAll={() => setPost(null)}
+        />
+      )}
+      {post?.step === "extra" && (
+        <ExtraMoneyStepPanel
           dates={[post.date.split("-").reverse().join("-")]}
           isMobile={isMobile}
           onDone={() => setPost({ step: "customers", date: post.date })}
