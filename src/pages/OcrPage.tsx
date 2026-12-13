@@ -206,6 +206,13 @@ function rowNumClass(score: number) {
 }
 const needsCheck = (score: number) => score < 0.95;
 
+/** Rows in date order (oldest first, rows with no date last); rows of one date keep their order. Same array back when nothing moves. */
+function sortRowsByDate<T extends { collection_date: string }>(rows: T[]): T[] {
+  const key = (r: T) => ddmmToYyyyMmDd(r.collection_date) || "9999-99-99";
+  const sorted = [...rows].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  return sorted.every((r, i) => r === rows[i]) ? rows : sorted;
+}
+
 // Desktop review table: # | Customer | Type | Mode | Amount | (edit date, delete). The date is the group header above each run of rows.
 const OCR_COLS = 6;
 
@@ -1332,6 +1339,17 @@ export default function OcrPage() {
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
   }, [undoRows, redoRows]);
+
+  /** Closing a row's date box puts the rows back in date order, so each date has ONE header and ONE subtotal.
+   *  No history entry of its own: the date change before it already saved one, so one Undo restores both the date and the order. */
+  const closeDateEditor = () => {
+    setDateEditUid(null);
+    setRows((rs) => sortRowsByDate(rs));
+  };
+  const toggleDateEditor = (uid: string) => {
+    if (dateEditUid) setRows((rs) => sortRowsByDate(rs));        // leaving another row's (or this row's) date box
+    setDateEditUid((cur) => (cur === uid ? null : uid));
+  };
 
   const updateRow = (uid: string, patch: Partial<Row>) => {
     const before = rows.find((r) => r.uid === uid);
@@ -2617,7 +2635,7 @@ export default function OcrPage() {
                                   splitOpen={splitOpen.has(row.uid)}
                                   onToggleSplit={toggleSplit}
                                   dateOpen={dateEditUid === row.uid}
-                                  onToggleDate={(uid) => setDateEditUid((cur) => (cur === uid ? null : uid))}
+                                  onToggleDate={toggleDateEditor}
                                 />
                                 {dateEditUid === row.uid && (
                                   <tr data-testid="date-edit-row">
@@ -2631,10 +2649,10 @@ export default function OcrPage() {
                                           aria-label="Row date"
                                           value={ddmmyyyyToInput(row.collection_date)}
                                           onChange={(e) => updateRow(row.uid, { collection_date: inputToDdmmyyyy(e.target.value) })}
-                                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") setDateEditUid(null); }}
+                                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === "Escape") closeDateEditor(); }}
                                           className={`text-[11.5px] font-mono bg-transparent rounded px-1.5 py-0.5 outline-0 focus:shadow-[0_0_0_2px_hsl(var(--foreground))] ${row.collection_date ? "" : "shadow-[0_0_0_1.5px_hsl(var(--neg))]"}`}
                                         />
-                                        <button onClick={() => setDateEditUid(null)}
+                                        <button onClick={closeDateEditor}
                                           className="ml-auto text-[11px] font-medium text-muted-foreground hover:text-foreground">Done</button>
                                       </div>
                                     </td>

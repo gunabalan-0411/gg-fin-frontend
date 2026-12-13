@@ -240,4 +240,48 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     expect(nums[2].className).toMatch(/text-red-500/);
     expect(screen.getByTestId("to-check")).toHaveTextContent("2 to check");
   });
+
+  describe("re-sorting by date when the date box closes (ND-13 ... ND-15)", () => {
+    const THREE = () => [
+      record({ customer_name: "Selvam", customer_id: 1, match_source: "fuzzy", collection_date: "17-10-2026" }),
+      record({ customer_name: "Kannan", customer_id: 2, match_source: "fuzzy", collection_date: "17-10-2026" }),
+      record({ customer_name: "Anbu", customer_id: 3, match_source: "fuzzy", collection_date: "17-10-2026" }),
+    ];
+    const names = () => (screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[]).map((i) => i.value);
+    const headers = () => screen.getAllByTestId("date-group").map((g) => g.textContent);
+
+    it("a row moved to a later day goes below the others: each date has one header (ND-13)", async () => {
+      const user = await review(THREE());
+      await user.click(screen.getAllByRole("button", { name: "Edit date" })[1]);         // Kannan
+      pick(screen.getByLabelText("Row date"), "2026-10-19");
+      expect(names()).toEqual(["Selvam", "Kannan", "Anbu"]);                               // nothing jumps while the box is open
+      fireEvent.keyDown(screen.getByLabelText("Row date"), { key: "Enter" });
+      expect(names()).toEqual(["Selvam", "Anbu", "Kannan"]);
+      expect(headers()).toEqual(["17 Oct 2026", "19 Oct 2026"]);
+    });
+
+    it("an earlier day moves the row up; Done and switching to another row's box sort too (ND-14)", async () => {
+      const user = await review(THREE());
+      await user.click(screen.getAllByRole("button", { name: "Edit date" })[2]);         // Anbu -> 15 Oct
+      pick(screen.getByLabelText("Row date"), "2026-10-15");
+      await user.click(screen.getByRole("button", { name: "Done" }));
+      expect(names()).toEqual(["Anbu", "Selvam", "Kannan"]);
+      await user.click(screen.getAllByRole("button", { name: "Edit date" })[1]);         // Selvam -> 20 Oct, then open Kannan's box
+      pick(screen.getByLabelText("Row date"), "2026-10-20");
+      await user.click(screen.getAllByRole("button", { name: "Edit date" })[2]);
+      expect(names()).toEqual(["Anbu", "Kannan", "Selvam"]);
+      expect(headers()).toEqual(["15 Oct 2026", "17 Oct 2026", "20 Oct 2026"]);
+    });
+
+    it("one Undo puts back both the old date and the old order (ND-15)", async () => {
+      const user = await review(THREE());
+      await user.click(screen.getAllByRole("button", { name: "Edit date" })[0]);         // Selvam -> 19 Oct
+      pick(screen.getByLabelText("Row date"), "2026-10-19");
+      fireEvent.keyDown(screen.getByLabelText("Row date"), { key: "Enter" });
+      expect(names()).toEqual(["Kannan", "Anbu", "Selvam"]);
+      await user.click(screen.getByTitle("Undo (Ctrl+Z)"));
+      expect(names()).toEqual(["Selvam", "Kannan", "Anbu"]);
+      expect(headers()).toEqual(["17 Oct 2026"]);
+    });
+  });
 });
