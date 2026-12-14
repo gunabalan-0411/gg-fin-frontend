@@ -120,7 +120,7 @@ describe("clearedCustomer", () => {
     const a = clearedCustomer();
     expect(a).toEqual({
       customer_name: "", customer_id: null, customer_suggestions: [], mapping_suggestions: [],
-      match_source: null, matched_customer_name: null, mapping_ref: null, remember_offer: null, picked: false,
+      match_source: null, matched_customer_name: null, match_score: null, mapping_ref: null, remember_offer: null, picked: false,
     });
     expect(clearedCustomer().customer_suggestions).not.toBe(a.customer_suggestions);
     expect("extracted_name" in a).toBe(false);                    // the OCR text is kept
@@ -147,5 +147,13 @@ describe("dbCustomerName - the name in the database for the row's id (DB-01 ... 
   it("no customer, or a name the page cannot know: nothing (DB-04)", () => {
     expect(dbCustomerName(row({ customer_id: null }))).toBeNull();
     expect(dbCustomerName(row({ customer_id: 5, customer_name: "typed text", customer_suggestions: [] }))).toBeNull();
+  });
+});
+
+describe("match_score — the automatic match's score is dropped once the user chooses (AF-05)", () => {
+  it("pickPatch and clearedCustomer clear it", () => {
+    expect(pickPatch(row({ match_score: 0.42 } as Partial<MappableRow>), "Kannan", 2).match_score).toBeNull();
+    expect(pickPatch(row({ match_score: 0.42 } as Partial<MappableRow>), "Kan", null).match_score).toBeNull();
+    expect(clearedCustomer().match_score).toBeNull();
   });
 });

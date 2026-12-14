@@ -294,6 +294,20 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     expect((screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[]).map((i) => i.value)).toEqual(["Thamizharasi", "Surya"]);   // the box keeps what was read
   });
 
+  it("every row is auto-filled; the name and the #id line are coloured by the match score (AF-06)", async () => {
+    await review([
+      record({ customer_name: "Thamizharasi", customer_id: 1011, match_source: "fuzzy", match_score: 0.97, customer_suggestions: [{ id: 1011, name: "Thamizharasi K", score: 0.97 }] }),
+      record({ customer_name: "Thamiz", customer_id: 1012, match_source: "fuzzy", match_score: 0.8, customer_suggestions: [{ id: 1012, name: "Thamizh", score: 0.8 }] }),
+      record({ customer_name: "Xyz", customer_id: 1013, match_source: "fuzzy", match_score: 0.31, customer_suggestions: [{ id: 1013, name: "Ezhil", score: 0.31 }] }),
+    ]);
+    const ids = screen.getAllByTestId("db-customer");
+    const boxes = screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[];
+    const tone = (c: string) => (c.match(/text-(green|amber|red)-\d00/) ?? [""])[0];
+    expect(ids.map((e) => tone(e.className))).toEqual(["text-green-600", "text-amber-600", "text-red-500"]);
+    expect(boxes.map((b) => tone(b.className))).toEqual(["text-green-600", "text-amber-600", "text-red-500"]);
+    expect(ids[2].getAttribute("title")).toMatch(/auto-matched 31%/);
+  });
+
   it("the database name and the balance after this page come from the customer record (ND-17)", async () => {
     const cust = customersApi as unknown as Record<"getEdi" | "getIop", Fn>;
     cust.getEdi.mockImplementation(async (id: number) => ({ data: id === 1011 ? { customer_name: "Thamizharasi K", outstanding_balance: "79145.00" } : { customer_name: "Umar Farook", outstanding_balance: 500 } }));

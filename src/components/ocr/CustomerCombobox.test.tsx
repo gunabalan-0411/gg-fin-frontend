@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { MappingCandidate } from "@/types";
-import { CustomerCombobox, type ComboboxPick, type ComboboxRow, type Suggestion } from "./CustomerCombobox";
+import { CustomerCombobox, matchTone, scoreTextClass, type ComboboxPick, type ComboboxRow, type Suggestion } from "./CustomerCombobox";
 
 const fuzzy = (id: number, name: string, score: number): Suggestion => ({ id, name, score });
 const mapped = (over: Partial<MappingCandidate> = {}): MappingCandidate => ({
@@ -286,5 +286,47 @@ describe("IOP: interest frequency and loan date beside each name (CI-03 ... CI-0
     await open();
     expect(screen.queryByTestId("option-frequency")).toBeNull();
     expect(screen.getByTestId("option-loan-date")).toHaveTextContent("09-01-2026");
+  });
+});
+
+describe("auto-filled customer is coloured by its match score (AF-01..04)", () => {
+  const input = () => screen.getByRole("textbox");
+
+  it("green at 90 % and above, amber from 75 %, red below (AF-01)", () => {
+    const { unmount } = render(<Harness calls={[]} initial={{ customer_id: 1, match_score: 0.96 }} />);
+    expect(input().className).toMatch(/text-green-600/);
+    expect(input().getAttribute("data-score")).toBe("96");
+    unmount();
+    const b = render(<Harness calls={[]} initial={{ customer_id: 1, match_score: 0.8 }} />);
+    expect(input().className).toMatch(/text-amber-600/);
+    b.unmount();
+    render(<Harness calls={[]} initial={{ customer_id: 1, match_score: 0.42 }} />);
+    expect(input().className).toMatch(/text-red-500/);
+    expect(input().className).not.toMatch(/text-foreground/);
+  });
+
+  it("no score (picked or typed by the user) keeps the normal colour; no customer stays amber (AF-02)", () => {
+    const { unmount } = render(<Harness calls={[]} initial={{ customer_id: 1, match_score: null }} />);
+    expect(input().className).toMatch(/text-foreground/);
+    expect(input().getAttribute("data-score")).toBeNull();
+    unmount();
+    render(<Harness calls={[]} initial={{ customer_id: null, match_score: 0.42 }} />);
+    expect(input().className).toMatch(/text-amber-600/);
+  });
+
+  it("the mobile card input is coloured the same way (AF-03)", () => {
+    render(<Harness compact={false} calls={[]} initial={{ customer_id: 1, match_score: 0.5 }} />);
+    expect(input().className).toMatch(/text-red-500/);
+    expect(input().className).toMatch(/border-red-500/);
+    expect(input().className).not.toMatch(/border-green-500/);
+  });
+
+  it("matchTone / scoreTextClass bands (AF-04)", () => {
+    expect(matchTone({ customer_id: 1, match_score: 0.9 })).toMatch(/green/);
+    expect(matchTone({ customer_id: 1, match_score: 0.75 })).toMatch(/amber/);
+    expect(matchTone({ customer_id: 1, match_score: 0.7499 })).toMatch(/red/);
+    expect(matchTone({ customer_id: null, match_score: 0.95 })).toBeNull();
+    expect(matchTone({ customer_id: 1 })).toBeNull();
+    expect(scoreTextClass(1)).toMatch(/green/);
   });
 });

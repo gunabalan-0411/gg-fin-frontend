@@ -32,6 +32,8 @@ export interface ComboboxRow {
   product_type: "EDI" | "IOP";
   customer_suggestions: Suggestion[];
   mapping_suggestions?: MappingCandidate[];
+  /** Score (0..1) of the automatic match; null once the user picks or types a customer. */
+  match_score?: number | null;
 }
 
 /** Extra row fields to set when a customer is picked (how the match was made). */
@@ -55,6 +57,22 @@ function scorePillClass(score: number, compact: boolean) {
   return score >= 0.9 ? `bg-green-500${alpha} text-green-600 dark:text-green-400`
     : score >= 0.75 ? `bg-amber-500${alpha} text-amber-600 dark:text-amber-400`
     : `bg-red-500${alpha} text-red-400`;
+}
+
+/** Text colour for a match score — same bands as the dropdown pills (green ≥ 90, amber ≥ 75, red below). */
+export function scoreTextClass(score: number) {
+  return score >= 0.9 ? "text-green-600 dark:text-green-400"
+    : score >= 0.75 ? "text-amber-600 dark:text-amber-400"
+    : "text-red-500 dark:text-red-400";
+}
+
+/**
+ * Colour of an auto-filled customer: by its match score. null when the row has no automatic score (picked or typed by
+ * the user, or added by hand) — the caller then uses its normal colour.
+ */
+export function matchTone(row: Pick<ComboboxRow, "customer_id" | "match_score">): string | null {
+  if (row.customer_id == null || row.match_score == null) return null;
+  return scoreTextClass(row.match_score);
 }
 
 /**
@@ -295,7 +313,8 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
           placeholder="Customer…"
           className={`w-full text-[12.5px] bg-transparent border-0 outline-0 px-1.5 py-1 rounded transition-all
             hover:bg-muted focus:bg-card focus:shadow-[0_0_0_2px_hsl(var(--foreground)),0_0_0_4px_hsl(var(--primary)/0.35)]
-            ${!row.customer_id ? "text-amber-600 dark:text-amber-400" : "text-foreground"}`}
+            ${!row.customer_id ? "text-amber-600 dark:text-amber-400" : matchTone(row) ?? "text-foreground"}`}
+          data-score={row.customer_id != null && row.match_score != null ? Math.round(row.match_score * 100) : undefined}
         />
         {dropdown}
       </div>
@@ -312,10 +331,12 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 160)}
         onKeyDown={handleKeyDown}
-        className={`w-full text-sm rounded-lg border px-3 py-1.5 bg-background focus:outline-none focus:ring-2 pr-7 ${
-          row.customer_id
-            ? "border-green-500/40 focus:ring-green-500/20"
-            : "border-amber-500/40 focus:ring-amber-500/20"
+        data-score={row.customer_id != null && row.match_score != null ? Math.round(row.match_score * 100) : undefined}
+        className={`w-full text-sm rounded-lg border px-3 py-1.5 bg-background focus:outline-none focus:ring-2 pr-7 ${matchTone(row) ?? ""} ${
+          !row.customer_id ? "border-amber-500/40 focus:ring-amber-500/20"
+            : row.match_score != null && row.match_score < 0.75 ? "border-red-500/40 focus:ring-red-500/20"
+            : row.match_score != null && row.match_score < 0.9 ? "border-amber-500/40 focus:ring-amber-500/20"
+            : "border-green-500/40 focus:ring-green-500/20"
         }`}
         placeholder="Customer name…"
       />

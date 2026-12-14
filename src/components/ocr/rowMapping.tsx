@@ -13,6 +13,7 @@ export interface RowMappingFields {
   mapping_suggestions?: MappingCandidate[];      // dropdown column 2 (from /extract)
   match_source?: "fuzzy" | MappingKind | null;   // how an auto-assigned customer was found
   matched_customer_name?: string | null;
+  match_score?: number | null;                   // score (0..1) of the automatic match — colours the name; null once picked
   mapping_ref?: MappingRef | null;               // set when the customer came from an alias / AI-mismatch row
   remember_offer?: string | null;                // OCR text we offer to remember as an AI-mismatch name
   picked?: boolean;                              // the user chose the customer in the dropdown (not the automatic match) — training-data `origin`
@@ -50,6 +51,7 @@ export function pickPatch<R extends MappableRow>(row: R, name: string, id: numbe
     mapping_ref: null,
     match_source: null,
     matched_customer_name: null,
+    match_score: null,
     remember_offer: null,
     picked: id != null,
     ...pick,
@@ -69,7 +71,7 @@ export function pickPatch<R extends MappableRow>(row: R, name: string, id: numbe
 export function clearedCustomer(): Pick<
   MappableRow,
   "customer_name" | "customer_id" | "customer_suggestions" | "mapping_suggestions" | "match_source"
-  | "matched_customer_name" | "mapping_ref" | "remember_offer" | "picked"
+  | "matched_customer_name" | "match_score" | "mapping_ref" | "remember_offer" | "picked"
 > {
   return {
     customer_name: "",
@@ -78,6 +80,7 @@ export function clearedCustomer(): Pick<
     mapping_suggestions: [],
     match_source: null,
     matched_customer_name: null,
+    match_score: null,
     mapping_ref: null,
     remember_offer: null,
     picked: false,
