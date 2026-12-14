@@ -46,7 +46,7 @@ import {
   applyPairing, consumedIds, dropPairingsForRow, extractedAmount, findVpaOwner, isSatisfied, matchLabel, matchTags, reconcile, remainingAmount,
   planAutoPairings, removePairing, rowForMappedTxn, clearLinks, sharesLink, withoutSavedVpa, type PairKind, type Pairing, type PairingState, type RowSnapshot, type SavedVpa, type VpaOwner,
 } from "@/utils/upiPairing";
-import { CustomerCombobox, matchTone, type ComboboxPick, type Suggestion } from "@/components/ocr/CustomerCombobox";
+import { CustomerCombobox, type ComboboxPick, type Suggestion } from "@/components/ocr/CustomerCombobox";
 import { NameMappingModal } from "@/components/NameMappingModal";
 import { ScanOverlay } from "@/components/ocr/ScanOverlay";
 import { SnippableImage } from "@/components/ocr/SnippableImage";
@@ -746,7 +746,7 @@ function OcrTableRow({
               return (
                 <span data-testid="db-customer" title={(dbName ? `#${row.customer_id} ${dbName} (name in the database)` : `#${row.customer_id}`)
                   + (row.match_score != null ? ` — auto-matched ${Math.round(row.match_score * 100)}%` : "")}
-                  className={`min-w-0 truncate text-[10px] ${matchTone(row) ?? "text-muted-foreground/75"}`}>
+                  className="min-w-0 truncate text-[10px] text-muted-foreground/75">
                   <span className="font-mono">#{row.customer_id}</span>{dbName && <> {dbName}</>}
                 </span>
               );

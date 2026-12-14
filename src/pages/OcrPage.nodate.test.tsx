@@ -294,7 +294,7 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     expect((screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[]).map((i) => i.value)).toEqual(["Thamizharasi", "Surya"]);   // the box keeps what was read
   });
 
-  it("every row is auto-filled; the name and the #id line are coloured by the match score (AF-06)", async () => {
+  it("every row is auto-filled; only the name is coloured by the match score, the #id line stays grey (AF-06)", async () => {
     await review([
       record({ customer_name: "Thamizharasi", customer_id: 1011, match_source: "fuzzy", match_score: 0.97, customer_suggestions: [{ id: 1011, name: "Thamizharasi K", score: 0.97 }] }),
       record({ customer_name: "Thamiz", customer_id: 1012, match_source: "fuzzy", match_score: 0.8, customer_suggestions: [{ id: 1012, name: "Thamizh", score: 0.8 }] }),
@@ -303,7 +303,8 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     const ids = screen.getAllByTestId("db-customer");
     const boxes = screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[];
     const tone = (c: string) => (c.match(/text-(positive|neutral|negative)-ink/) ?? [""])[0];
-    expect(ids.map((e) => tone(e.className))).toEqual(["text-positive-ink", "text-neutral-ink", "text-negative-ink"]);
+    expect(ids.map((e) => tone(e.className))).toEqual(["", "", ""]);                                    // the #id line stays grey
+    expect(ids.every((e) => /text-muted-foreground/.test(e.className))).toBe(true);
     expect(boxes.map((b) => tone(b.className))).toEqual(["text-positive-ink", "text-neutral-ink", "text-negative-ink"]);
     expect(ids[2].getAttribute("title")).toMatch(/auto-matched 31%/);
   });
