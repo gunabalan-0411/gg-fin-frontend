@@ -883,7 +883,7 @@ export default function UpiPage() {
               </div>
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                 <button onClick={() => setDeleteTxn(null)} style={smBtn}>Cancel</button>
-                <button onClick={handleDelete} style={{ ...smBtn, background: "hsl(var(--neg))", border: "none", color: "#fff" }}>Delete</button>
+                <button onClick={handleDelete} style={{ ...smBtn, background: "hsl(var(--neg))", border: "none", color: "rgb(var(--on-solid))" }}>Delete</button>
               </div>
             </div>
           </div>

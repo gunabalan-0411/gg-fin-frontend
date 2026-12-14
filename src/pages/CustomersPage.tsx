@@ -764,7 +764,7 @@ export function CustomerDetailModal({ customer, product, onClose }: {
               <button
                 onClick={handleShare}
                 disabled={sharing || isLoading}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-positive-tint text-positive-ink text-xs font-medium hover:bg-positive-tint disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-positive-tint text-positive-ink text-xs font-medium hover:bg-positive-line/60 disabled:opacity-50 transition-colors"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 {sharing ? "Exporting…" : "Export PDF"}

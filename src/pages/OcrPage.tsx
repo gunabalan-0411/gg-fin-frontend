@@ -320,8 +320,8 @@ function RecordCard({
               row.is_paid ? "bg-positive-solid border-positive-solid" : "border-current bg-transparent"
             }`}>
               {row.is_paid && (
-                <svg viewBox="0 0 10 8" className="h-2 w-2 fill-white">
-                  <path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <svg viewBox="0 0 10 8" className="h-2 w-2 fill-none text-on-solid">
+                  <path d="M1 4l2.5 2.5L9 1" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               )}
             </span>
@@ -667,7 +667,7 @@ function AddRowModal({
             <span className={`h-4 w-4 rounded-sm border-2 flex items-center justify-center flex-shrink-0 transition-all ${
               isPaid ? "bg-positive-solid border-positive-solid" : "border-current bg-transparent"
             }`}>
-              {isPaid && <svg viewBox="0 0 10 8" className="h-2.5 w-2.5 fill-white"><path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+              {isPaid && <svg viewBox="0 0 10 8" className="h-2.5 w-2.5 fill-none text-on-solid"><path d="M1 4l2.5 2.5L9 1" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
             </span>
             {isPaid ? "Marked as Paid" : "Marked as Unpaid"}
           </button>
@@ -714,7 +714,7 @@ function OcrTableRow({
       data-date={row.collection_date}
       className={`group border-b border-border/50 transition-colors cursor-default ${
         upiArmed ? "ring-1 ring-inset ring-primary/70 bg-primary/10"
-        : isActive ? "bg-primary/10" : !row.customer_id ? "bg-neutral-tint/60 hover:bg-neutral-tint/60" : "hover:bg-secondary"
+        : isActive ? "bg-primary/10" : !row.customer_id ? "bg-neutral-tint/60 hover:bg-neutral-tint" : "hover:bg-secondary"
       }`}
       onMouseEnter={onHoverIn}
       onMouseLeave={onHoverOut}
@@ -800,8 +800,8 @@ function OcrTableRow({
               style={{ width: 18, height: 18 }}
             >
               {row.is_paid ? (
-                <svg viewBox="0 0 10 8" className="h-2 w-2 fill-none">
-                  <path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <svg viewBox="0 0 10 8" className="h-2 w-2 fill-none text-on-solid">
+                  <path d="M1 4l2.5 2.5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               ) : (
                 <span className="h-1.5 w-1.5 rounded-full bg-neutral-solid" />

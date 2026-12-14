@@ -31,7 +31,7 @@
 
     /* Destructive */
     --destructive:          15 59% 64%;   /* #D9866B Riso negative solid */
-    --destructive-foreground: 0  0% 100%;
+    --destructive-foreground: 40 11% 11%;  /* #1F1D19 Riso on-solid */
 
     /* Borders & inputs */
     --border:               37 30% 86%;   /* #e8dfd0 */
@@ -93,7 +93,7 @@
     --accent-foreground:    38 55% 91%;
 
     --destructive:          14 67% 73%;   /* #E8A08A Riso negative solid */
-    --destructive-foreground: 0  0% 100%;
+    --destructive-foreground: 40 8% 8%;    /* #151412 Riso on-solid */
 
     --border:               27 13% 18%;   /* #322d27 */
     --input:                27 13% 18%;

@@ -48,7 +48,7 @@ export function UpiTxnItem<T extends UpiItemTxn>({ txn, variant, paired, highlig
           : "px-3 py-2 rounded-xl border",
         pickable && (desktop ? "mx-1.5 my-1 rounded-lg border-b-0 bg-primary/10 cursor-pointer" : "bg-primary/10 cursor-pointer"),
         paired
-          ? desktop ? "bg-positive-solid/70" : "bg-positive-tint border-positive-line"
+          ? desktop ? "bg-positive-tint/70" : "bg-positive-tint border-positive-line"
           : !pickable && !desktop && (mapped ? "bg-primary/8 border-primary/20" : "bg-card border-border/60"),
         !paired && !pickable && desktop && (mapped ? "bg-primary/[0.08] hover:bg-primary/10" : "hover:bg-muted/60"),
       )}
@@ -111,7 +111,7 @@ export function UpiTxnItem<T extends UpiItemTxn>({ txn, variant, paired, highlig
           title={`Apply ${inr(txn.amount)} as ONLINE + Paid`}
           className={cn(
             "flex-shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors",
-            "text-positive-ink bg-positive-tint hover:bg-positive-tint dark:hover:bg-positive-tint border-positive-line",
+            "text-positive-ink bg-positive-tint hover:bg-positive-line/60 border-positive-line",
             desktop && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
           )}
         >
