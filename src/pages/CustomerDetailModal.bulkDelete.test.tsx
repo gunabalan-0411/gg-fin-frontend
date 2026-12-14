@@ -208,6 +208,6 @@ describe("total paid and balance as of each transaction (RB)", () => {
     renderModal();
     await screen.findAllByTestId("txn-row");
     expect(col("txn-balance")).toEqual(["₹-2,000", "₹14,000"]);
-    expect(screen.getAllByTestId("txn-balance")[0].className).toMatch(/text-red-500/);
+    expect(screen.getAllByTestId("txn-balance")[0].className).toMatch(/text-negative-ink/);
   });
 });

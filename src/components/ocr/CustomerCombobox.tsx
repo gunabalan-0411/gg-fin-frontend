@@ -52,18 +52,18 @@ type Props = {
   compact?: boolean;
 };
 
-function scorePillClass(score: number, compact: boolean) {
-  const alpha = compact ? "/15" : "/20";
-  return score >= 0.9 ? `bg-green-500${alpha} text-green-600 dark:text-green-400`
-    : score >= 0.75 ? `bg-amber-500${alpha} text-amber-600 dark:text-amber-400`
-    : `bg-red-500${alpha} text-red-400`;
+// Classes are written out in full: Tailwind only generates classes that appear literally in the source.
+function scorePillClass(score: number, _compact: boolean) {
+  return score >= 0.9 ? "bg-positive-tint text-positive-ink"
+    : score >= 0.75 ? "bg-neutral-tint text-neutral-ink"
+    : "bg-negative-tint text-negative-ink";
 }
 
 /** Text colour for a match score — same bands as the dropdown pills (green ≥ 90, amber ≥ 75, red below). */
 export function scoreTextClass(score: number) {
-  return score >= 0.9 ? "text-green-600 dark:text-green-400"
-    : score >= 0.75 ? "text-amber-600 dark:text-amber-400"
-    : "text-red-500 dark:text-red-400";
+  return score >= 0.9 ? "text-positive-ink"
+    : score >= 0.75 ? "text-neutral-ink"
+    : "text-negative-ink";
 }
 
 /**
@@ -255,7 +255,7 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
         </span>
         <span className="flex items-center gap-1 flex-shrink-0">
           <SourceBadge source={c.source} />
-          {c.exact && <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400" title="Exact match">=</span>}
+          {c.exact && <span className="text-[9px] font-bold text-positive-ink" title="Exact match">=</span>}
           <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold ${compact ? "font-mono" : ""} ${scorePillClass(c.score, !!compact)}`}>
             {Math.round(c.score * 100)}{compact ? "" : "%"}
           </span>
@@ -313,7 +313,7 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
           placeholder="Customer…"
           className={`w-full text-[12.5px] bg-transparent border-0 outline-0 px-1.5 py-1 rounded transition-all
             hover:bg-muted focus:bg-card focus:shadow-[0_0_0_2px_hsl(var(--foreground)),0_0_0_4px_hsl(var(--primary)/0.35)]
-            ${!row.customer_id ? "text-amber-600 dark:text-amber-400" : matchTone(row) ?? "text-foreground"}`}
+            ${!row.customer_id ? "text-neutral-ink" : matchTone(row) ?? "text-foreground"}`}
           data-score={row.customer_id != null && row.match_score != null ? Math.round(row.match_score * 100) : undefined}
         />
         {dropdown}
@@ -333,15 +333,15 @@ export function CustomerCombobox({ row, onChange, fetchSuggestions, fetchMapping
         onKeyDown={handleKeyDown}
         data-score={row.customer_id != null && row.match_score != null ? Math.round(row.match_score * 100) : undefined}
         className={`w-full text-sm rounded-lg border px-3 py-1.5 bg-background focus:outline-none focus:ring-2 pr-7 ${matchTone(row) ?? ""} ${
-          !row.customer_id ? "border-amber-500/40 focus:ring-amber-500/20"
-            : row.match_score != null && row.match_score < 0.75 ? "border-red-500/40 focus:ring-red-500/20"
-            : row.match_score != null && row.match_score < 0.9 ? "border-amber-500/40 focus:ring-amber-500/20"
-            : "border-green-500/40 focus:ring-green-500/20"
+          !row.customer_id ? "border-neutral-line focus:ring-neutral-solid/20"
+            : row.match_score != null && row.match_score < 0.75 ? "border-negative-line focus:ring-negative-solid/20"
+            : row.match_score != null && row.match_score < 0.9 ? "border-neutral-line focus:ring-neutral-solid/20"
+            : "border-positive-line focus:ring-positive-solid/20"
         }`}
         placeholder="Customer name…"
       />
       {!row.customer_id && (
-        <AlertTriangle className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-amber-400 pointer-events-none" />
+        <AlertTriangle className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-neutral-ink pointer-events-none" />
       )}
       {dropdown}
     </div>

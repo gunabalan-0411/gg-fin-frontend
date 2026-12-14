@@ -58,7 +58,7 @@ function MenuItem({
                     role="img"
                     aria-label={dotTitle}
                     title={dotTitle}
-                    className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500"
+                    className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-neutral-solid"
                   />
                 )}
               </span>
@@ -69,7 +69,7 @@ function MenuItem({
               data-testid="settings-dot"
               role="img"
               aria-label={dotTitle}
-              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-500"
+              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-neutral-solid"
             />
           )}
         </NavLink>
@@ -115,7 +115,7 @@ function MenuItem({
                 <s.icon className="h-3 w-3 flex-shrink-0 opacity-70" />
                 <span className="min-w-0 flex-1 truncate">{s.label}</span>
                 {dot && (
-                  <span role="img" aria-label={dot} title={dot} data-testid="section-dot" className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-amber-500" />
+                  <span role="img" aria-label={dot} title={dot} data-testid="section-dot" className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-neutral-solid" />
                 )}
               </Link>
             );

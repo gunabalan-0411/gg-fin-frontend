@@ -30,7 +30,7 @@
     --accent-foreground:    28 14% 15%;
 
     /* Destructive */
-    --destructive:          15 39% 61%;   /* #c98370 */
+    --destructive:          15 59% 64%;   /* #D9866B Riso negative solid */
     --destructive-foreground: 0  0% 100%;
 
     /* Borders & inputs */
@@ -46,12 +46,27 @@
     --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
     /* Semantic */
-    --pos:   140 17% 52%;   /* #6f9a7c  income green  */
-    --neg:    15 39% 61%;   /* #c98370  expense red   */
-    --warn:   37 64% 57%;   /* #d4a64f  warning amber */
+    --pos:    96 24% 58%;   /* #8FAE7A  Riso positive solid */
+    --neg:    15 59% 64%;   /* #D9866B  Riso negative solid */
+    --warn:   41 14% 60%;   /* #A79E8B  Riso neutral solid  */
+    /* Riso Garden semantic roles - RGB channels for Tailwind (text-positive-ink, bg-negative-tint, border-neutral-line ...).
+       tint = soft background, line = border, solid = fill / bar / dot, ink = text. */
+    --positive-tint:  221 232 210;  /* #DDE8D2 */
+    --positive-line:  185 207 166;  /* #B9CFA6 */
+    --positive-solid: 143 174 122;  /* #8FAE7A */
+    --positive-ink:   63 90 46;     /* #3F5A2E */
+    --negative-tint:  244 217 207;  /* #F4D9CF */
+    --negative-line:  230 180 162;  /* #E6B4A2 */
+    --negative-solid: 217 134 107;  /* #D9866B */
+    --negative-ink:   138 59 36;    /* #8A3B24 */
+    --neutral-tint:   232 226 213;  /* #E8E2D5 */
+    --neutral-line:   207 199 182;  /* #CFC7B6 */
+    --neutral-solid:  167 158 139;  /* #A79E8B */
+    --neutral-ink:    87 80 63;     /* #57503F */
+    --on-solid:       31 29 25;     /* #1F1D19 text on a solid fill */
 
     /* Profit lines (Monthly trend, composition ring, KPI sparklines) - checked for colour-blind separation and contrast */
-    --trend-net: #17804a;   /* net profit: forest green */
+    --trend-net: #3F5A2E;   /* net profit: Riso positive ink */
     --trend-iop: #2f8fb5;   /* IOP: blue */
     --trend-edi: #b57d28;   /* EDI: ochre */
   }
@@ -77,18 +92,33 @@
     --accent:              110 16% 66%;   /* #9eb59a */
     --accent-foreground:    38 55% 91%;
 
-    --destructive:          18 47% 68%;   /* #d49b86 */
+    --destructive:          14 67% 73%;   /* #E8A08A Riso negative solid */
     --destructive-foreground: 0  0% 100%;
 
     --border:               27 13% 18%;   /* #322d27 */
     --input:                27 13% 18%;
     --ring:                160 26% 63%;
 
-    --pos:  138 24% 64%;   /* #8eb89a */
-    --neg:   18 47% 68%;   /* #d49b86 */
-    --warn:  37 55% 60%;   /* #d4ad60 */
+    --pos:  100 29% 69%;   /* #A9C79A  Riso positive solid */
+    --neg:   14 67% 73%;   /* #E8A08A  Riso negative solid */
+    --warn:  39 15% 67%;   /* #B8AF9E  Riso neutral solid  */
+    /* Riso Garden semantic roles - RGB channels for Tailwind (text-positive-ink, bg-negative-tint, border-neutral-line ...).
+       tint = soft background, line = border, solid = fill / bar / dot, ink = text. */
+    --positive-tint:  38 48 31;     /* #26301F */
+    --positive-line:  61 77 49;     /* #3D4D31 */
+    --positive-solid: 169 199 154;  /* #A9C79A */
+    --positive-ink:   196 221 181;  /* #C4DDB5 */
+    --negative-tint:  58 37 32;     /* #3A2520 */
+    --negative-line:  92 58 48;     /* #5C3A30 */
+    --negative-solid: 232 160 138;  /* #E8A08A */
+    --negative-ink:   242 191 174;  /* #F2BFAE */
+    --neutral-tint:   44 42 38;     /* #2C2A26 */
+    --neutral-line:   69 65 58;     /* #45413A */
+    --neutral-solid:  184 175 158;  /* #B8AF9E */
+    --neutral-ink:    214 207 192;  /* #D6CFC0 */
+    --on-solid:       21 20 18;     /* #151412 text on a solid fill */
 
-    --trend-net: #3fa468;
+    --trend-net: #A9C79A;   /* Riso positive solid */
     --trend-iop: #3a8fc4;
     --trend-edi: #b8842f;
   }
@@ -116,11 +146,11 @@
 }
 
 /* ─── Semantic color utilities ──────────────────────────────────────────── */
-.text-pos   { color: hsl(var(--pos)); }
-.text-neg   { color: hsl(var(--neg)); }
-.text-warn  { color: hsl(var(--warn)); }
-.bg-pos\/10 { background-color: hsl(var(--pos) / 0.10); }
-.bg-neg\/10 { background-color: hsl(var(--neg) / 0.10); }
+.text-pos   { color: rgb(var(--positive-ink)); }
+.text-neg   { color: rgb(var(--negative-ink)); }
+.text-warn  { color: rgb(var(--neutral-ink)); }
+.bg-pos\/10 { background-color: rgb(var(--positive-tint)); }
+.bg-neg\/10 { background-color: rgb(var(--negative-tint)); }
 
 /* In light mode, boost emerald text contrast (emerald-400 is too pale on white) */
 :root .text-emerald-400 { color: #3d8a66; }

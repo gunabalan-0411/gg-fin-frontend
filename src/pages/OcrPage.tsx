@@ -146,9 +146,9 @@ function httpError(err: any): string {
 }
 
 function confidenceDotClass(score: number) {
-  if (score >= 0.95) return "bg-green-500";
-  if (score >= 0.85) return "bg-amber-400";
-  return "bg-red-500";
+  if (score >= 0.95) return "bg-positive-solid";
+  if (score >= 0.85) return "bg-neutral-solid";
+  return "bg-negative-solid";
 }
 
 /**
@@ -203,8 +203,8 @@ function fmtTxnDate(iso: string): string {
 /** The row number carries the AI's confidence: quiet when it is sure (95%+), amber when unsure, red when it doubts the read. */
 function rowNumClass(score: number) {
   if (score >= 0.95) return "text-muted-foreground/40";
-  if (score >= 0.85) return "text-amber-500 dark:text-amber-400 font-semibold";
-  return "text-red-500 font-semibold";
+  if (score >= 0.85) return "text-neutral-ink font-semibold";
+  return "text-negative-ink font-semibold";
 }
 const needsCheck = (score: number) => score < 0.95;
 
@@ -277,7 +277,7 @@ function RecordCard({
   return (
     <div data-upi-target={upiArmed ? "true" : undefined} className={`rounded-xl border p-3 space-y-2 ${
       upiArmed ? "border-primary/70 ring-1 ring-primary/50 bg-primary/10"
-      : row.customer_id ? "border-border" : "border-amber-500/30 bg-amber-500/5"
+      : row.customer_id ? "border-border" : "border-neutral-line bg-neutral-tint/60"
     }`}>
       <div className="flex items-center gap-2">
         <div className={`h-2 w-2 rounded-full flex-shrink-0 ${confidenceDotClass(row.confidence_score)}`}
@@ -290,14 +290,14 @@ function RecordCard({
         />
         <MappingEditButton row={row} onOpen={onOpenMapping} size={4} />
         <button onClick={() => onDelete(row.uid)}
-          className="flex-shrink-0 h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors">
+          className="flex-shrink-0 h-7 w-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-negative-ink hover:bg-negative-tint/60 transition-colors">
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
       <div className="flex items-center gap-1.5 flex-wrap">
         <input type="date" value={ddmmyyyyToInput(row.collection_date)}
           onChange={(e) => onUpdate(row.uid, { collection_date: inputToDdmmyyyy(e.target.value) })}
-          className={`text-xs rounded-lg border px-2 py-1 bg-background focus:outline-none focus:ring-1 focus:ring-foreground/20 ${row.collection_date ? "border-border" : "border-red-500/60"}`} />
+          className={`text-xs rounded-lg border px-2 py-1 bg-background focus:outline-none focus:ring-1 focus:ring-foreground/20 ${row.collection_date ? "border-border" : "border-negative-line"}`} />
         <button onClick={() => onUpdate(row.uid, { product_type: row.product_type === "EDI" ? "IOP" : "EDI", ...clearedCustomer(), principal: 0 })}
           className={`text-xs px-2 py-1 rounded-lg font-bold transition-colors ${
             row.product_type === "IOP"
@@ -313,11 +313,11 @@ function RecordCard({
         {row.payment_mode === "ONLINE" && (
           <button onClick={() => onUpdate(row.uid, { is_paid: !row.is_paid })}
             className={`flex items-center gap-1.5 text-xs px-2 py-1 rounded-lg font-medium transition-all ${
-              row.is_paid ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25"
-              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+              row.is_paid ? "bg-positive-tint text-positive-ink border border-positive-line"
+              : "bg-neutral-tint/60 text-neutral-ink border border-neutral-line"
             }`}>
             <span className={`h-3.5 w-3.5 rounded-sm border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-              row.is_paid ? "bg-emerald-500 border-emerald-500" : "border-current bg-transparent"
+              row.is_paid ? "bg-positive-solid border-positive-solid" : "border-current bg-transparent"
             }`}>
               {row.is_paid && (
                 <svg viewBox="0 0 10 8" className="h-2 w-2 fill-white">
@@ -428,15 +428,15 @@ function DateConfirmModal({
           const unset = missing && !dateMap[origDate];
           return (
             <div key={origDate || "missing"} className={`rounded-xl border p-3 transition-colors ${
-              unset ? "border-red-500/40 bg-red-500/5" : changed ? "border-amber-500/40 bg-amber-500/5" : "border-border bg-background"
+              unset ? "border-negative-line bg-negative-tint/60" : changed ? "border-neutral-line bg-neutral-tint/60" : "border-border bg-background"
             }`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-semibold uppercase tracking-[.08em] text-muted-foreground/60">
                   {count} record{count !== 1 ? "s" : ""}
                 </span>
-                {missing && <span className="text-[10px] font-semibold text-red-500">No date found</span>}
+                {missing && <span className="text-[10px] font-semibold text-negative-ink">No date found</span>}
                 {changed && (
-                  <span className="text-[10px] text-amber-500 font-medium">edited</span>
+                  <span className="text-[10px] text-neutral-ink font-medium">edited</span>
                 )}
               </div>
               <input
@@ -450,7 +450,7 @@ function DateConfirmModal({
                 className="w-full text-sm font-mono rounded-lg border border-border px-3 py-2 bg-card focus:outline-none focus:ring-2 focus:ring-foreground/15"
               />
               {missing && (
-                <p data-testid="date-missing-hint" className={`mt-2 text-[11px] ${unset ? "text-red-500" : "text-muted-foreground"}`}>
+                <p data-testid="date-missing-hint" className={`mt-2 text-[11px] ${unset ? "text-negative-ink" : "text-muted-foreground"}`}>
                   {unset ? "Choose the date these records were collected on to continue." : "These records will be saved with this date."}
                 </p>
               )}
@@ -598,9 +598,9 @@ function AddRowModal({
               autoFocus
               placeholder="Type to search…"
               className={`w-full text-sm rounded-lg border px-3 py-2 bg-background focus:outline-none focus:ring-2 ${
-                customerId ? "border-emerald-500/40 focus:ring-emerald-500/20" : "border-border focus:ring-foreground/10"
+                customerId ? "border-positive-line focus:ring-positive-solid/20" : "border-border focus:ring-foreground/10"
               }`} />
-            {customerId && <CheckCircle className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 pointer-events-none" />}
+            {customerId && <CheckCircle className="absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-positive-ink pointer-events-none" />}
             {sugOpen && suggestions.length > 0 && (
               <div ref={sugListRef} className="absolute top-full left-0 right-0 mt-1 z-50 bg-card border border-border rounded-xl shadow-xl overflow-y-auto max-h-52">
                 {suggestions.map((s, i) => (
@@ -612,9 +612,9 @@ function AddRowModal({
                     }`}>
                     <span className="font-medium truncate">{s.name}</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 font-semibold ${
-                      s.score >= 0.9 ? "bg-green-500/20 text-green-600 dark:text-green-400"
-                      : s.score >= 0.75 ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
-                      : "bg-red-500/20 text-red-400"
+                      s.score >= 0.9 ? "bg-positive-tint text-positive-ink"
+                      : s.score >= 0.75 ? "bg-neutral-tint text-neutral-ink"
+                      : "bg-negative-tint text-negative-ink"
                     }`}>{Math.round(s.score * 100)}%</span>
                   </button>
                 ))}
@@ -661,11 +661,11 @@ function AddRowModal({
         {paymentMode === "ONLINE" && (
           <button onClick={() => setIsPaid((v) => !v)}
             className={`w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm font-medium transition-all border ${
-              isPaid ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
-              : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
+              isPaid ? "bg-positive-tint/60 text-positive-ink border-positive-line"
+              : "bg-neutral-tint/60 text-neutral-ink border-neutral-line"
             }`}>
             <span className={`h-4 w-4 rounded-sm border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-              isPaid ? "bg-emerald-500 border-emerald-500" : "border-current bg-transparent"
+              isPaid ? "bg-positive-solid border-positive-solid" : "border-current bg-transparent"
             }`}>
               {isPaid && <svg viewBox="0 0 10 8" className="h-2.5 w-2.5 fill-white"><path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
             </span>
@@ -714,7 +714,7 @@ function OcrTableRow({
       data-date={row.collection_date}
       className={`group border-b border-border/50 transition-colors cursor-default ${
         upiArmed ? "ring-1 ring-inset ring-primary/70 bg-primary/10"
-        : isActive ? "bg-primary/10" : !row.customer_id ? "bg-amber-500/5 hover:bg-amber-500/8" : "hover:bg-secondary"
+        : isActive ? "bg-primary/10" : !row.customer_id ? "bg-neutral-tint/60 hover:bg-neutral-tint/60" : "hover:bg-secondary"
       }`}
       onMouseEnter={onHoverIn}
       onMouseLeave={onHoverOut}
@@ -795,7 +795,7 @@ function OcrTableRow({
               onClick={() => onUpdate(row.uid, { is_paid: !row.is_paid })}
               title={row.is_paid ? "Paid" : "Unpaid"}
               className={`flex items-center justify-center h-4.5 w-4.5 rounded transition-all ${
-                row.is_paid ? "bg-emerald-500" : "bg-transparent border border-amber-500/60"
+                row.is_paid ? "bg-positive-solid" : "bg-transparent border border-neutral-line"
               }`}
               style={{ width: 18, height: 18 }}
             >
@@ -804,7 +804,7 @@ function OcrTableRow({
                   <path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               ) : (
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-neutral-solid" />
               )}
             </button>
           )}
@@ -844,7 +844,7 @@ function OcrTableRow({
         {/* under the amount: the customer's balance after the money entered on this page */}
         {row.customer_id && balanceAfter != null && (
           <span data-testid="row-balance" title="Balance after the money entered on this page (unpaid online rows not counted)"
-            className={`block whitespace-nowrap px-1.5 pt-0.5 text-[10px] leading-tight ${balanceAfter < 0 ? "text-red-500" : "text-muted-foreground/75"}`}>
+            className={`block whitespace-nowrap px-1.5 pt-0.5 text-[10px] leading-tight ${balanceAfter < 0 ? "text-negative-ink" : "text-muted-foreground/75"}`}>
             Bal: <span className="font-mono">₹{balanceAfter.toLocaleString("en-IN")}</span>
           </span>
         )}
@@ -860,7 +860,7 @@ function OcrTableRow({
               title={row.collection_date ? `Date ${row.collection_date} - click to change` : "No date - click to set one"}
               onClick={() => onToggleDate(row.uid)}
               className={`flex items-center justify-center h-5 w-5 rounded transition-colors ${
-                !row.collection_date ? "text-red-500 bg-red-500/10 opacity-100"
+                !row.collection_date ? "text-negative-ink bg-negative-tint/60 opacity-100"
                 : dateOpen ? "text-foreground bg-muted opacity-100"
                 : "text-muted-foreground/40 hover:text-foreground hover:bg-muted opacity-20 group-hover:opacity-100"
               }`}
@@ -872,7 +872,7 @@ function OcrTableRow({
             tabIndex={-1}
             aria-label="Delete row"
             onClick={() => onDelete(row.uid)}
-            className="flex items-center justify-center h-5 w-5 rounded text-muted-foreground/30 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-20 group-hover:opacity-100"
+            className="flex items-center justify-center h-5 w-5 rounded text-muted-foreground/30 hover:text-negative-ink hover:bg-negative-tint/60 transition-colors opacity-20 group-hover:opacity-100"
           >
             <Trash2 className="h-3 w-3" />
           </button>
@@ -938,8 +938,8 @@ function FinalSummaryModal({
             <div className="text-2xl font-bold font-mono">{rows.length}</div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Total</div>
           </div>
-          <div className={`rounded-xl p-3 text-center ${assignedCount === rows.length ? "bg-emerald-500/10" : "bg-amber-500/10"}`}>
-            <div className={`text-2xl font-bold font-mono ${assignedCount === rows.length ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+          <div className={`rounded-xl p-3 text-center ${assignedCount === rows.length ? "bg-positive-tint/60" : "bg-neutral-tint/60"}`}>
+            <div className={`text-2xl font-bold font-mono ${assignedCount === rows.length ? "text-positive-ink" : "text-neutral-ink"}`}>
               {assignedCount}
             </div>
             <div className="text-[11px] text-muted-foreground mt-0.5">Assigned</div>
@@ -952,7 +952,7 @@ function FinalSummaryModal({
           </div>
         </div>
         {unassigned > 0 && (
-          <div className="mx-4 mb-3 flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[12px] text-amber-600 dark:text-amber-400 flex-shrink-0">
+          <div className="mx-4 mb-3 flex items-center gap-2 px-3 py-2 bg-neutral-tint/60 border border-neutral-line rounded-xl text-[12px] text-neutral-ink flex-shrink-0">
             <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
             {unassigned} unassigned row{unassigned !== 1 ? "s" : ""} will be skipped on submit
           </div>
@@ -973,7 +973,7 @@ function FinalSummaryModal({
               {rows.map((r) => (
                 <tr key={r.uid} className={`border-b border-border/50 ${!r.customer_id ? "opacity-40" : ""}`}>
                   <td className="px-3 py-1.5 font-medium truncate max-w-[140px]">
-                    {r.customer_id ? r.customer_name : <span className="text-amber-500">Unassigned</span>}
+                    {r.customer_id ? r.customer_name : <span className="text-neutral-ink">Unassigned</span>}
                   </td>
                   <td className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground">{r.collection_date}</td>
                   <td className="px-3 py-1.5 text-right font-mono font-semibold">₹{r.amount.toLocaleString("en-IN")}</td>
@@ -1119,7 +1119,7 @@ export default function OcrPage() {
   // line sweeps down and each character lights after the line passes it. Without the ink, or with "reduce motion", the plain bar stays.
   const pageErrorEl = pageError && (
     <div data-testid="page-error" className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
-      <AlertTriangle className="h-8 w-8 text-amber-500" />
+      <AlertTriangle className="h-8 w-8 text-neutral-ink" />
       <p className="max-w-sm text-sm text-foreground">{pageError}</p>
       <div className="flex gap-2">
         <button onClick={() => setPageRetry((n) => n + 1)}
@@ -1920,9 +1920,9 @@ export default function OcrPage() {
   // ── Upload zone ────────────────────────────────────────────────────────────
   const uploadZone = (() => {
     if (uploadError) return (
-      <div className="w-full max-w-md mx-auto rounded-2xl border border-red-500/30 bg-red-500/5 p-8 text-center space-y-3">
-        <AlertCircle className="h-10 w-10 mx-auto text-red-400" />
-        <p className="text-sm font-semibold text-red-400">Upload failed</p>
+      <div className="w-full max-w-md mx-auto rounded-2xl border border-negative-line bg-negative-tint/60 p-8 text-center space-y-3">
+        <AlertCircle className="h-10 w-10 mx-auto text-negative-ink" />
+        <p className="text-sm font-semibold text-negative-ink">Upload failed</p>
         <p className="text-xs text-muted-foreground leading-relaxed">{uploadError}</p>
         <button onClick={() => { setUploadError(null); fileInputRef.current?.click(); }}
           className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background rounded-xl text-sm font-semibold hover:bg-foreground/85 transition-colors">
@@ -2328,9 +2328,9 @@ export default function OcrPage() {
           {hasSession && (
             <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-medium flex-shrink-0 ${
               extracting
-                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                ? "bg-neutral-tint text-neutral-ink"
                 : rows.length > 0
-                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                ? "bg-positive-tint text-positive-ink"
                 : "bg-muted text-muted-foreground"
             }`}>
               {extracting
@@ -2373,7 +2373,7 @@ export default function OcrPage() {
                   <div
                     title={step.desc}
                     className={`inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full transition-colors cursor-default select-none ${
-                      status === "done"    ? "text-emerald-600 dark:text-emerald-400"
+                      status === "done"    ? "text-positive-ink"
                       : status === "skipped" ? "text-muted-foreground/40 line-through"
                       : status === "active"  ? "bg-foreground text-background font-semibold"
                       : "text-muted-foreground/50"
@@ -2625,8 +2625,8 @@ export default function OcrPage() {
                 </div>
               ) : extractError ? (
                 <div className="flex flex-col items-center justify-center h-full gap-4 px-6 text-center">
-                  <AlertCircle className="h-8 w-8 text-red-400" />
-                  <div><p className="text-sm font-semibold text-red-400 mb-1">Extraction failed</p>
+                  <AlertCircle className="h-8 w-8 text-negative-ink" />
+                  <div><p className="text-sm font-semibold text-negative-ink mb-1">Extraction failed</p>
                     <p className="text-xs text-muted-foreground leading-relaxed">{extractError}</p></div>
                   <button onClick={() => { setExtractError(null); handleExtract(); }}
                     className="inline-flex items-center gap-2 px-4 py-2 bg-foreground text-background rounded-xl text-sm font-semibold hover:bg-foreground/85 transition-colors">
@@ -2651,7 +2651,7 @@ export default function OcrPage() {
                       <span className="text-[13px] font-medium">Line items</span>
                       {toCheck > 0 && (
                         <span data-testid="to-check" title="Rows whose number is amber or red were read with less confidence - worth a second look"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-neutral-tint text-neutral-ink">
                           <span className="h-1.5 w-1.5 rounded-full bg-current" />
                           {toCheck} to check
                         </span>
@@ -2700,7 +2700,7 @@ export default function OcrPage() {
                                           {fmtTxnDate(ddmmToYyyyMmDd(row.collection_date))}
                                         </span>
                                       ) : (
-                                        <span className="text-[9.5px] font-semibold uppercase tracking-[.1em] text-red-500">
+                                        <span className="text-[9.5px] font-semibold uppercase tracking-[.1em] text-negative-ink">
                                           No date - set it with the calendar button on the row
                                         </span>
                                       )}
@@ -2796,14 +2796,14 @@ export default function OcrPage() {
                     <div className="flex items-center gap-2 px-4 py-2 bg-secondary border-t border-border">
                       {unassigned === 0 ? (
                         <span className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
-                          <CheckCircle className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                          <CheckCircle className="h-3 w-3 text-positive-ink" />
                           All customers assigned ·
                           <span className="font-mono text-foreground/70">
                             ₹{totalAmount.toLocaleString("en-IN")} total
                           </span>
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1.5 text-[11.5px] text-amber-600 dark:text-amber-400">
+                        <span className="flex items-center gap-1.5 text-[11.5px] text-neutral-ink">
                           <AlertTriangle className="h-3 w-3" />
                           {unassigned} unassigned ·
                           <span className="font-mono text-foreground/70 text-[11.5px]">
@@ -2944,7 +2944,7 @@ export default function OcrPage() {
                 <div className="text-[11.5px] text-muted-foreground leading-relaxed mb-2">
                   <span className="font-mono text-foreground font-semibold">{upiTxns.filter(t => t.mapped_customer_id != null).length}</span> of{" "}
                   <span className="font-mono text-foreground">{upiTxns.length}</span> UPI credits matched to customers.
-                  Total <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+                  Total <span className="font-mono text-positive-ink font-semibold">
                     ₹{upiTxns.reduce((s, t) => s + Number(t.amount), 0).toLocaleString("en-IN")}
                   </span>
                 </div>

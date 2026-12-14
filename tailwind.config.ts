@@ -47,6 +47,26 @@ const config: Config = {
           DEFAULT:    "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
         },
+        // Riso Garden semantic roles (values in src/index.css, switch with light / dark)
+        positive: {
+          tint:  "rgb(var(--positive-tint) / <alpha-value>)",
+          line:  "rgb(var(--positive-line) / <alpha-value>)",
+          solid: "rgb(var(--positive-solid) / <alpha-value>)",
+          ink:   "rgb(var(--positive-ink) / <alpha-value>)",
+        },
+        negative: {
+          tint:  "rgb(var(--negative-tint) / <alpha-value>)",
+          line:  "rgb(var(--negative-line) / <alpha-value>)",
+          solid: "rgb(var(--negative-solid) / <alpha-value>)",
+          ink:   "rgb(var(--negative-ink) / <alpha-value>)",
+        },
+        neutral: {
+          tint:  "rgb(var(--neutral-tint) / <alpha-value>)",
+          line:  "rgb(var(--neutral-line) / <alpha-value>)",
+          solid: "rgb(var(--neutral-solid) / <alpha-value>)",
+          ink:   "rgb(var(--neutral-ink) / <alpha-value>)",
+        },
+        "on-solid": "rgb(var(--on-solid) / <alpha-value>)",
       },
       borderRadius: {
         lg:  "var(--radius)",

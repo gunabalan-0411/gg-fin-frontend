@@ -14,8 +14,8 @@ import { AMOUNT_BOX, dmy, firstOfMonthIso, keyOf, lastOfMonthIso, num, rupees, s
 
 type Tab = "fund" | "bank" | "history" | "edit";
 const GRID = "grid grid-cols-2 items-center gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))_21rem]";
-const OK = "text-emerald-700 dark:text-emerald-400";
-const OVER = "text-red-700 dark:text-red-400";
+const OK = "text-positive-ink";
+const OVER = "text-negative-ink";
 const FIELD = "block text-xs font-medium text-muted-foreground mb-1";
 
 export function AccountsPanel({ month }: { month: string }) {
@@ -44,7 +44,7 @@ export function AccountsPanel({ month }: { month: string }) {
       {adding && <AddAccountForm month={month} onDone={() => setAdding(false)} />}
 
       {isLoading && <div data-testid="accounts-loading" className="h-28 animate-pulse rounded-xl border border-border bg-card/60" />}
-      {isError && <div className="rounded-xl border border-border bg-card p-6 text-sm text-red-700 dark:text-red-400">Could not load your expense accounts</div>}
+      {isError && <div className="rounded-xl border border-border bg-card p-6 text-sm text-negative-ink">Could not load your expense accounts</div>}
 
       {data && accounts.length === 0 && !adding && (
         <div data-testid="accounts-empty" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-border bg-card/50 px-5 py-6">
@@ -162,7 +162,7 @@ function AddAccountForm({ month, onDone }: { month: string; onDone: () => void }
         <div>
           <label htmlFor="new-account-name" className={FIELD}>Name</label>
           <Input id="new-account-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. HDFC expenses" autoFocus aria-invalid={tried && !name.trim()} maxLength={60} />
-          {tried && !name.trim() && <p role="alert" className="mt-1 text-xs text-red-700 dark:text-red-400">Give the account a name.</p>}
+          {tried && !name.trim() && <p role="alert" className="mt-1 text-xs text-negative-ink">Give the account a name.</p>}
         </div>
         <div>
           <span className={FIELD}>Balance at the start of</span>
@@ -218,7 +218,7 @@ function AddFundForm({ account, onDone }: { account: PersonalAccount; onDone: ()
           <Button type="button" variant="ghost" size="sm" onClick={onDone}>Cancel</Button>
         </div>
       </div>
-      {tried && bad && <p role="alert" className="mt-2 text-xs text-red-700 dark:text-red-400">Enter an amount more than zero.</p>}
+      {tried && bad && <p role="alert" className="mt-2 text-xs text-negative-ink">Enter an amount more than zero.</p>}
     </form>
   );
 }
@@ -258,13 +258,13 @@ function MatchBankForm({ account, month, onDone }: { account: PersonalAccount; m
           <Button type="button" variant="ghost" size="sm" onClick={onDone}>Close</Button>
         </div>
       </form>
-      {tried && missing && <p role="alert" className="mt-2 text-xs text-red-700 dark:text-red-400">Type the balance the bank shows.</p>}
+      {tried && missing && <p role="alert" className="mt-2 text-xs text-negative-ink">Type the balance the bank shows.</p>}
 
       {result && (
         <div data-testid="bank-result" role="status" className="mt-4 flex items-start gap-3 rounded-lg border border-border bg-card p-4">
           {result.matched || result.recorded
             ? <CheckCircle2 className={cn("mt-0.5 h-5 w-5 shrink-0", OK)} aria-hidden />
-            : <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />}
+            : <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-neutral-ink" aria-hidden />}
           <div className="min-w-0 text-sm">
             {result.recorded ? (
               <p data-testid="bank-recorded"><span className="font-medium">Recorded.</span> {account.name} now shows {rupees(num(result.bank_balance))} on {dmy(result.as_of)}, the same as the bank.</p>
@@ -349,7 +349,7 @@ function EditForm({ account, onDone }: { account: PersonalAccount; onDone: () =>
       </form>
       <div className="mt-4 border-t border-border/70 pt-3">
         {!confirming ? (
-          <button type="button" onClick={() => setConfirming(true)} className="rounded text-sm font-medium text-red-700 underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-red-400">
+          <button type="button" onClick={() => setConfirming(true)} className="rounded text-sm font-medium text-negative-ink underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Delete this account
           </button>
         ) : (

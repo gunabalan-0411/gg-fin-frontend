@@ -122,14 +122,14 @@ export function ExpenseLineFields({ line, onChange, onRemove, showPersonError, c
             type="button"
             aria-label="Remove this expense"
             onClick={onRemove}
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-negative-tint/60 hover:text-negative-ink"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
       {personRequired && showPersonError && line.person_id == null && lineActive(line) && (
-        <p data-testid="person-error" className="text-[11px] text-red-500">Choose who this expense was for</p>
+        <p data-testid="person-error" className="text-[11px] text-negative-ink">Choose who this expense was for</p>
       )}
     </div>
   );

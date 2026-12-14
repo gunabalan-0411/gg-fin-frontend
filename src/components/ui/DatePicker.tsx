@@ -241,7 +241,7 @@ export function DatePicker({ value, onChange, className, suggested, suggestedLab
                 isSelected
                   ? "bg-foreground text-background font-semibold"
                   : isSuggested
-                    ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold ring-1 ring-emerald-500/60 hover:bg-emerald-500/30"
+                    ? "bg-positive-tint text-positive-ink font-semibold ring-1 ring-positive-solid/60 hover:bg-positive-solid/30"
                   : isToday
                     ? "border border-foreground/30 text-foreground font-medium hover:bg-secondary"
                     : "text-foreground hover:bg-secondary",
@@ -262,7 +262,7 @@ export function DatePicker({ value, onChange, className, suggested, suggestedLab
             data-testid="pick-suggested"
             onClick={() => commit(suggestedDate)}
             title={suggestedLabel}
-            className="flex-1 rounded-lg bg-emerald-500/15 text-xs text-emerald-700 dark:text-emerald-300 font-semibold py-1 hover:bg-emerald-500/25 transition-colors"
+            className="flex-1 rounded-lg bg-positive-tint text-xs text-positive-ink font-semibold py-1 hover:bg-positive-tint transition-colors"
           >
             {suggestedDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}
           </button>

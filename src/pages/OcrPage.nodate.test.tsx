@@ -235,9 +235,9 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     const nums = screen.getAllByTestId("row-num");
     expect(nums[0].className).toMatch(/text-muted-foreground/);
     expect(nums[0]).not.toHaveAttribute("data-check");
-    expect(nums[1].className).toMatch(/text-amber-500/);
+    expect(nums[1].className).toMatch(/text-neutral-ink/);
     expect(nums[1]).toHaveAttribute("title", expect.stringContaining("90% confidence"));
-    expect(nums[2].className).toMatch(/text-red-500/);
+    expect(nums[2].className).toMatch(/text-negative-ink/);
     expect(screen.getByTestId("to-check")).toHaveTextContent("2 to check");
   });
 
@@ -302,9 +302,9 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     ]);
     const ids = screen.getAllByTestId("db-customer");
     const boxes = screen.getAllByPlaceholderText("Customer…") as HTMLInputElement[];
-    const tone = (c: string) => (c.match(/text-(green|amber|red)-\d00/) ?? [""])[0];
-    expect(ids.map((e) => tone(e.className))).toEqual(["text-green-600", "text-amber-600", "text-red-500"]);
-    expect(boxes.map((b) => tone(b.className))).toEqual(["text-green-600", "text-amber-600", "text-red-500"]);
+    const tone = (c: string) => (c.match(/text-(positive|neutral|negative)-ink/) ?? [""])[0];
+    expect(ids.map((e) => tone(e.className))).toEqual(["text-positive-ink", "text-neutral-ink", "text-negative-ink"]);
+    expect(boxes.map((b) => tone(b.className))).toEqual(["text-positive-ink", "text-neutral-ink", "text-negative-ink"]);
     expect(ids[2].getAttribute("title")).toMatch(/auto-matched 31%/);
   });
 
@@ -320,7 +320,7 @@ describe("review table layout (ND-09 ... ND-12)", () => {
     await waitFor(() => expect(screen.getAllByTestId("row-balance")).toHaveLength(3));
     expect(screen.getAllByTestId("db-customer").map((e) => e.textContent)).toEqual(["#1011 Thamizharasi K", "#1002 Umar Farook", "#445 Girija"]);
     expect(screen.getAllByTestId("row-balance").map((e) => e.textContent)).toEqual(["Bal: ₹78,945", "Bal: ₹-500", "Bal: ₹30,000"]);   // IOP interest does not reduce it
-    expect(screen.getAllByTestId("row-balance")[1].className).toMatch(/text-red-500/);       // paid more than owed
+    expect(screen.getAllByTestId("row-balance")[1].className).toMatch(/text-negative-ink/);       // paid more than owed
     expect(cust.getEdi).toHaveBeenCalledTimes(2);                                             // once per customer
     const bal = screen.getAllByTestId("row-balance")[0];
     expect(bal.closest("td")!.querySelector('input[type="number"]')).not.toBeNull();         // under the amount, in the Amount column

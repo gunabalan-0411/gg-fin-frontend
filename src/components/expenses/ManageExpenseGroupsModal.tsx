@@ -41,7 +41,7 @@ function NameRow({ row, onRename, onDelete, deleteHint, onAddSub }: {
             <Input aria-label={`New name for ${row.name}`} value={name} autoFocus onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } if (e.key === "Escape") { e.stopPropagation(); setEditing(false); setName(row.name); } }}
               className="h-8 flex-1" />
-            <button aria-label="Save name" onClick={save} className="flex h-7 w-7 items-center justify-center rounded text-emerald-600 hover:bg-emerald-500/10"><Check className="h-3.5 w-3.5" /></button>
+            <button aria-label="Save name" onClick={save} className="flex h-7 w-7 items-center justify-center rounded text-positive-ink hover:bg-positive-tint/60"><Check className="h-3.5 w-3.5" /></button>
             <button aria-label="Cancel rename" onClick={() => { setEditing(false); setName(row.name); }} className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
           </>
         ) : confirming ? (
@@ -63,7 +63,7 @@ function NameRow({ row, onRename, onDelete, deleteHint, onAddSub }: {
             ) : (
               <>
                 <button aria-label={`Rename ${row.name}`} onClick={() => setEditing(true)} className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></button>
-                <button aria-label={`Delete ${row.name}`} onClick={() => setConfirming(true)} className="flex h-7 w-7 items-center justify-center rounded text-red-400 hover:bg-red-500/10"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button aria-label={`Delete ${row.name}`} onClick={() => setConfirming(true)} className="flex h-7 w-7 items-center justify-center rounded text-negative-ink hover:bg-negative-tint/60"><Trash2 className="h-3.5 w-3.5" /></button>
               </>
             )}
           </>

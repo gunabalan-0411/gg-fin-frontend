@@ -23,15 +23,15 @@ export default class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div className="flex flex-col items-center justify-center h-full gap-5 p-10 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10">
-          <AlertTriangle className="h-7 w-7 text-red-400" />
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-negative-tint/60">
+          <AlertTriangle className="h-7 w-7 text-negative-ink" />
         </div>
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-foreground">Something went wrong</h2>
           <p className="text-sm text-muted-foreground max-w-sm">
             This page encountered an unexpected error. You can try again or reload the app.
           </p>
-          <p className="text-xs font-mono text-red-400/80 mt-2 max-w-md break-words">
+          <p className="text-xs font-mono text-negative-ink/80 mt-2 max-w-md break-words">
             {error.message}
           </p>
         </div>

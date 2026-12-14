@@ -814,9 +814,9 @@ export default function VoicePage() {
   const statChips = [
     { label: "EDI", value: ediTotal, color: "text-foreground/70", bg: "bg-primary/20 border-primary/30" },
     { label: "IOP", value: iopTotal, color: "text-foreground/60", bg: "bg-accent/50 border-accent/70" },
-    { label: "Total", value: combinedTotal, color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/25" },
+    { label: "Total", value: combinedTotal, color: "text-positive-ink", bg: "bg-positive-tint/60 border-positive-line" },
     { label: "GPay", value: gpayTotal, color: "text-sky-700 dark:text-sky-400", bg: "bg-sky-500/10 border-sky-500/25" },
-    { label: "Cash", value: cashTotal, color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/25" },
+    { label: "Cash", value: cashTotal, color: "text-neutral-ink", bg: "bg-neutral-tint/60 border-neutral-line" },
   ];
 
   const nonZeroCount = entriesFor("edi").length + entriesFor("iop").length;          // what Submit would save (both products)
@@ -898,7 +898,7 @@ export default function VoicePage() {
                 <div key={r.customer_id} className="flex items-center gap-2 px-3 py-2.5 hover:bg-secondary/60 border-b border-border/40 last:border-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{r.customer_name}</p>
-                    <p className="text-[10px] text-muted-foreground">#{r.customer_id} · <span className="text-emerald-400 font-semibold">{formatCurrency(Number(r.amount))}</span></p>
+                    <p className="text-[10px] text-muted-foreground">#{r.customer_id} · <span className="text-positive-ink font-semibold">{formatCurrency(Number(r.amount))}</span></p>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     <input type="text" inputMode="numeric" placeholder="amt"
@@ -937,7 +937,7 @@ export default function VoicePage() {
           </div>
           {micMin && (
             <div data-testid="voice-panel-min" className="flex w-full items-center gap-2">
-              <span className={`h-2 w-2 flex-shrink-0 rounded-full ${recording ? "animate-pulse bg-red-500" : loading ? "animate-pulse bg-amber-500" : modelStatus?.loaded ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+              <span className={`h-2 w-2 flex-shrink-0 rounded-full ${recording ? "animate-pulse bg-negative-solid" : loading ? "animate-pulse bg-neutral-solid" : modelStatus?.loaded ? "bg-positive-solid" : "bg-muted-foreground/40"}`} />
               <span className="flex-1 truncate text-xs text-muted-foreground">
                 {recording ? `Recording… ${countdown}s — tap to stop` : loading ? "Transcribing…" : micMode === "online" ? "Online Payers" : "Transaction"}
               </span>
@@ -947,7 +947,7 @@ export default function VoicePage() {
                 onClick={recording ? stopRecording : startRecording}
                 disabled={loading}
                 aria-label={recording ? "Stop recording" : "Start recording"}
-                className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2 disabled:opacity-50 ${recording ? "border-red-500 bg-red-500/10 text-red-500" : "border-primary/60 bg-primary/10 text-foreground/70"}`}
+                className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-2 disabled:opacity-50 ${recording ? "border-negative-solid bg-negative-tint/60 text-negative-ink" : "border-primary/60 bg-primary/10 text-foreground/70"}`}
               >
                 {recording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
               </button>
@@ -970,21 +970,21 @@ export default function VoicePage() {
 
           {/* Model status (mobile) */}
           <div className={`w-full rounded-lg border overflow-hidden ${
-            modelStatus?.loaded ? "border-emerald-500/30 bg-emerald-500/8"
-            : modelStatus?.downloading ? "border-amber-500/30 bg-amber-500/8"
+            modelStatus?.loaded ? "border-positive-line bg-positive-tint/60"
+            : modelStatus?.downloading ? "border-neutral-line bg-neutral-tint/60"
             : modelStatus?.on_disk ? "border-sky-500/30 bg-sky-500/8"
             : "border-border bg-secondary/40"
           }`}>
             <div className="flex items-center gap-2 px-3 py-2">
               {modelStatus?.downloading
-                ? <Loader2 className="h-3.5 w-3.5 text-amber-500 animate-spin flex-shrink-0" />
+                ? <Loader2 className="h-3.5 w-3.5 text-neutral-ink animate-spin flex-shrink-0" />
                 : modelStatus?.on_disk && !modelStatus?.loaded
                 ? <HardDrive className="h-3.5 w-3.5 text-sky-500 flex-shrink-0" />
-                : <span className={`w-2 h-2 rounded-full flex-shrink-0 ${modelStatus?.loaded ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground/40"}`} />
+                : <span className={`w-2 h-2 rounded-full flex-shrink-0 ${modelStatus?.loaded ? "bg-positive-solid animate-pulse" : "bg-muted-foreground/40"}`} />
               }
               <span className={`flex-1 text-[11px] font-medium ${
-                modelStatus?.loaded ? "text-emerald-700 dark:text-emerald-400"
-                : modelStatus?.downloading ? "text-amber-600 dark:text-amber-400"
+                modelStatus?.loaded ? "text-positive-ink"
+                : modelStatus?.downloading ? "text-neutral-ink"
                 : modelStatus?.on_disk ? "text-sky-700 dark:text-sky-400"
                 : "text-muted-foreground"
               }`}>
@@ -1004,9 +1004,9 @@ export default function VoicePage() {
               ) : null}
             </div>
             {modelStatus?.downloading && (
-              <div className="h-1 w-full bg-amber-500/15">
+              <div className="h-1 w-full bg-neutral-tint">
                 <div
-                  className="h-full bg-amber-500 transition-all duration-[800ms] ease-out"
+                  className="h-full bg-neutral-solid transition-all duration-[800ms] ease-out"
                   style={{ width: `${modelStatus.download_progress || 0}%` }}
                 />
               </div>
@@ -1048,7 +1048,7 @@ export default function VoicePage() {
             {queue.length > 0 && queueIndex >= 0 && queueIndex < queue.length && (
               <button onClick={queuePaused ? resumeQueue : pauseQueue}
                 className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition-all ${
-                  queuePaused ? "border-amber-500 bg-amber-500/20 text-amber-400" : "border-muted-foreground/30 bg-secondary text-muted-foreground"
+                  queuePaused ? "border-neutral-solid bg-neutral-tint text-neutral-ink" : "border-muted-foreground/30 bg-secondary text-muted-foreground"
                 }`}>
                 {queuePaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
               </button>
@@ -1056,15 +1056,15 @@ export default function VoicePage() {
             <button onClick={recording ? stopRecording : startRecording} disabled={loading}
               aria-label={recording ? "Stop recording" : "Start recording"}
               className={`relative flex h-20 w-20 items-center justify-center rounded-full transition-all shadow-lg ${
-                recording ? "bg-red-500/20 border-2 border-red-500 animate-pulse"
+                recording ? "bg-negative-tint border-2 border-negative-solid animate-pulse"
                 : micMode === "online" ? "bg-sky-500/15 border-2 border-sky-500/60"
                 : "bg-primary/15 border-2 border-primary/60"
               }`}>
-              {recording ? <MicOff className="h-8 w-8 text-red-400" />
+              {recording ? <MicOff className="h-8 w-8 text-negative-ink" />
                 : micMode === "online" ? <Wifi className="h-8 w-8 text-sky-600 dark:text-sky-400" />
                 : <Mic className="h-8 w-8 text-foreground/70" />}
               {recording && (
-                <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-card border border-red-500 flex items-center justify-center text-xs font-bold text-red-400">
+                <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-card border border-negative-solid flex items-center justify-center text-xs font-bold text-negative-ink">
                   {countdown}
                 </span>
               )}
@@ -1075,12 +1075,12 @@ export default function VoicePage() {
           {loading ? (
             <div className="flex flex-col items-center gap-1 w-full">
               <TranscribingOverlay color={micMode === "online" ? "blue" : "primary"} />
-              <button onClick={discardTranscription} className="text-[10px] text-red-400 underline underline-offset-2 mt-0.5">Discard</button>
+              <button onClick={discardTranscription} className="text-[10px] text-negative-ink underline underline-offset-2 mt-0.5">Discard</button>
             </div>
           ) : recording ? (
             <div className="w-full">
               <div className="h-1 w-full bg-secondary rounded-full overflow-hidden">
-                <div className={`h-full rounded-full animate-pulse ${micMode === "online" ? "bg-sky-500" : "bg-red-500"}`} style={{ width: "100%" }} />
+                <div className={`h-full rounded-full animate-pulse ${micMode === "online" ? "bg-sky-500" : "bg-negative-solid"}`} style={{ width: "100%" }} />
               </div>
               <p className={`text-xs text-center mt-1.5 ${micMode === "online" ? "text-sky-600/70 dark:text-sky-400/70" : "text-muted-foreground"}`}>{countdown}s — tap to stop</p>
             </div>
@@ -1108,14 +1108,14 @@ export default function VoicePage() {
               <div className="flex gap-1">
                 {queue.map((_, i) => (
                   <div key={i} className={`h-1.5 rounded-full transition-all ${
-                    i < queueIndex ? "w-3 bg-emerald-500" : i === queueIndex ? "w-4 bg-foreground/70" : "w-1.5 bg-border"
+                    i < queueIndex ? "w-3 bg-positive-solid" : i === queueIndex ? "w-4 bg-foreground/70" : "w-1.5 bg-border"
                   }`} />
                 ))}
               </div>
             </div>
 
             {queueDone ? (
-              <div className={`flex items-center justify-center gap-2 py-4 ${queueDisplayMode === "online" ? "text-sky-600 dark:text-sky-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+              <div className={`flex items-center justify-center gap-2 py-4 ${queueDisplayMode === "online" ? "text-sky-600 dark:text-sky-400" : "text-positive-ink"}`}>
                 <CheckCircle className="h-4 w-4" />
                 <span className="text-sm font-semibold">{queueDisplayMode === "online" ? "Online payers marked" : "All entries processed"}</span>
               </div>
@@ -1128,15 +1128,15 @@ export default function VoicePage() {
                     <p className="text-base font-bold text-foreground mt-1 truncate">{activeEntry.spoken_name}</p>
                     {activeEntry.customer_name && (
                       <p className="text-xs text-muted-foreground mt-0.5">
-                        → <span className={queueDisplayMode === "online" ? "text-sky-600 dark:text-sky-400" : "text-emerald-700 dark:text-emerald-400"}>{activeEntry.customer_name}</span>
+                        → <span className={queueDisplayMode === "online" ? "text-sky-600 dark:text-sky-400" : "text-positive-ink"}>{activeEntry.customer_name}</span>
                         <span className="text-muted-foreground/60"> #{activeEntry.customer_id}</span>
                       </p>
                     )}
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="text-xl font-bold text-emerald-400">{formatCurrency(activeEntry.amount)}</p>
+                    <p className="text-xl font-bold text-positive-ink">{formatCurrency(activeEntry.amount)}</p>
                     {activeEntry.score != null && (
-                      <p className={`text-xs font-semibold ${activeEntry.score >= 90 ? "text-emerald-400" : activeEntry.score >= 70 ? "text-amber-400" : "text-red-400"}`}>
+                      <p className={`text-xs font-semibold ${activeEntry.score >= 90 ? "text-positive-ink" : activeEntry.score >= 70 ? "text-neutral-ink" : "text-negative-ink"}`}>
                         {Math.round(activeEntry.score)}% match
                       </p>
                     )}
@@ -1145,9 +1145,9 @@ export default function VoicePage() {
 
                 {/* Matched: progress */}
                 {activeEntry.matched ? (
-                  <div className={`flex items-center gap-2 py-2 px-3 rounded-xl ${queueDisplayMode === "online" ? "bg-sky-500/10 border border-sky-500/20" : "bg-emerald-500/10 border border-emerald-500/20"}`}>
+                  <div className={`flex items-center gap-2 py-2 px-3 rounded-xl ${queueDisplayMode === "online" ? "bg-sky-500/10 border border-sky-500/20" : "bg-positive-tint/60 border border-positive-line"}`}>
                     <CircularProgress value={progressValue} size={20} color={queueDisplayMode === "online" ? "blue" : "emerald"} />
-                    <span className={`text-xs font-medium ${queueDisplayMode === "online" ? "text-sky-600 dark:text-sky-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+                    <span className={`text-xs font-medium ${queueDisplayMode === "online" ? "text-sky-600 dark:text-sky-400" : "text-positive-ink"}`}>
                       {queueDisplayMode === "online" ? "Marking ONLINE in 3s…" : "Applying in 2s…"}
                     </span>
                   </div>
@@ -1166,7 +1166,7 @@ export default function VoicePage() {
                               <p className="text-[10px] text-muted-foreground">#{alt.customer_id}</p>
                             </div>
                           </div>
-                          <span className={`text-sm font-bold flex-shrink-0 ${alt.score >= 80 ? "text-emerald-400" : alt.score >= 60 ? "text-amber-400" : "text-muted-foreground"}`}>
+                          <span className={`text-sm font-bold flex-shrink-0 ${alt.score >= 80 ? "text-positive-ink" : alt.score >= 60 ? "text-neutral-ink" : "text-muted-foreground"}`}>
                             {Math.round(alt.score)}%
                           </span>
                         </button>
@@ -1221,7 +1221,7 @@ export default function VoicePage() {
                     <div className="flex-1 min-w-0">
                       <p className={`text-sm font-medium truncate ${isStruck ? "line-through text-muted-foreground" : "text-foreground"}`}>{txn.sender_name || "—"}</p>
                       {isMapped ? (
-                        <p className={`text-xs truncate flex items-center gap-0.5 ${isStruck ? "line-through text-muted-foreground/50" : "text-emerald-400"}`}>
+                        <p className={`text-xs truncate flex items-center gap-0.5 ${isStruck ? "line-through text-muted-foreground/50" : "text-positive-ink"}`}>
                           <CheckCircle className="h-3 w-3 flex-shrink-0" />{txn.mapped_customer_name || `#${txn.mapped_customer_id}`}
                           {txn.mapped_customer_type && <span className={`ml-1 text-[9px] font-bold px-1 py-0.5 rounded uppercase ${txn.mapped_customer_type === "edi" ? "bg-primary/25 text-foreground/65" : "bg-accent/60 text-foreground/65"}`}>{txn.mapped_customer_type}</span>}
                         </p>
@@ -1229,7 +1229,7 @@ export default function VoicePage() {
                         <p className="text-xs text-muted-foreground/50">Unmapped</p>
                       )}
                     </div>
-                    <span className={`text-sm font-bold flex-shrink-0 ${isStruck ? "line-through text-muted-foreground" : "text-emerald-400"}`}>₹{Number(txn.amount).toLocaleString("en-IN")}</span>
+                    <span className={`text-sm font-bold flex-shrink-0 ${isStruck ? "line-through text-muted-foreground" : "text-positive-ink"}`}>₹{Number(txn.amount).toLocaleString("en-IN")}</span>
                     <button onClick={() => setStruckUpiIds((prev) => { const next = new Set(prev); next.has(txn.id) ? next.delete(txn.id) : next.add(txn.id); return next; })}
                       className={`flex-shrink-0 p-1.5 rounded-lg transition-colors ${isStruck ? "bg-secondary text-muted-foreground" : "text-muted-foreground/40 hover:text-muted-foreground hover:bg-secondary"}`}>
                       <Strikethrough className="h-3.5 w-3.5" />
@@ -1245,7 +1245,7 @@ export default function VoicePage() {
         <div>
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-semibold text-foreground">Customers · {date}</p>
-            <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-bold text-positive-ink bg-positive-tint/60 border border-positive-line px-2.5 py-1 rounded-full">
               {formatCurrency(tableTotal)}
             </span>
           </div>
@@ -1327,7 +1327,7 @@ export default function VoicePage() {
                               className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                                 r.payment_mode === "ONLINE"
                                   ? "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30"
-                                  : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                  : "bg-positive-tint text-positive-ink border-positive-line"
                               }`}>
                               {r.payment_mode}
                             </button>
@@ -1335,8 +1335,8 @@ export default function VoicePage() {
                               onClick={() => setRows((prev) => { const next = [...prev]; next[r.rowIdx] = { ...next[r.rowIdx], is_paid: !next[r.rowIdx].is_paid }; return next; })}
                               className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                                 r.is_paid
-                                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                                  : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                                  ? "bg-positive-tint/60 text-positive-ink border-positive-line"
+                                  : "bg-neutral-tint/60 text-neutral-ink border-neutral-line"
                               }`}>
                               {r.is_paid ? "Paid" : "Unpaid"}
                             </button>
@@ -1382,7 +1382,7 @@ export default function VoicePage() {
             onClick={queuePaused ? resumeQueue : pauseQueue}
             className={`fixed right-4 bottom-[104px] z-50 flex items-center gap-2 h-12 pl-3.5 pr-4 rounded-full shadow-2xl border-2 transition-all active:scale-95 ${
               queuePaused
-                ? "bg-background border-amber-500 text-amber-400 shadow-amber-500/25"
+                ? "bg-background border-neutral-solid text-neutral-ink shadow-neutral-solid/25"
                 : queueDisplayMode === "online"
                 ? "bg-background border-sky-500/60 text-sky-700 dark:text-sky-400 shadow-sky-500/15"
                 : "bg-background border-foreground/30 text-foreground shadow-foreground/10"
@@ -1420,7 +1420,7 @@ export default function VoicePage() {
             <ChevronRight className="h-3 w-3 opacity-40 flex-shrink-0" />
             <span className="font-medium text-foreground">Voice</span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium flex-shrink-0 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium flex-shrink-0 bg-positive-tint text-positive-ink">
             <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
             live · mic ready
           </span>
@@ -1462,7 +1462,7 @@ export default function VoicePage() {
               </div>
               {micMin && (
                 <div data-testid="voice-panel-min" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
-                  <span className={`h-2 w-2 flex-shrink-0 rounded-full ${recording ? "animate-pulse bg-red-500" : loading ? "animate-pulse bg-amber-500" : modelStatus?.loaded ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+                  <span className={`h-2 w-2 flex-shrink-0 rounded-full ${recording ? "animate-pulse bg-negative-solid" : loading ? "animate-pulse bg-neutral-solid" : modelStatus?.loaded ? "bg-positive-solid" : "bg-muted-foreground/40"}`} />
                   <span className="flex-1 truncate text-[12px] text-muted-foreground">
                     {recording ? `Recording… ${countdown}s` : loading ? "Transcribing…" : micMode === "online" ? "Online Payers" : "Transaction"}
                   </span>
@@ -1472,7 +1472,7 @@ export default function VoicePage() {
                     onClick={recording ? stopRecording : startRecording}
                     disabled={loading}
                     aria-label={recording ? "Stop recording" : "Start recording"}
-                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border transition-colors disabled:opacity-50 ${recording ? "border-red-500 bg-red-500/10 text-red-500" : "border-primary/60 bg-primary/10 text-foreground/70 hover:bg-primary/20"}`}
+                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border transition-colors disabled:opacity-50 ${recording ? "border-negative-solid bg-negative-tint/60 text-negative-ink" : "border-primary/60 bg-primary/10 text-foreground/70 hover:bg-primary/20"}`}
                   >
                     {recording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                   </button>
@@ -1500,31 +1500,31 @@ export default function VoicePage() {
               </div>
               {/* Model status */}
               <div className={`rounded-lg border mb-3 overflow-hidden ${
-                modelStatus?.loaded ? "border-emerald-500/30 bg-emerald-500/8"
-                : modelStatus?.downloading ? "border-amber-500/30 bg-amber-500/8"
+                modelStatus?.loaded ? "border-positive-line bg-positive-tint/60"
+                : modelStatus?.downloading ? "border-neutral-line bg-neutral-tint/60"
                 : modelStatus?.on_disk ? "border-sky-500/30 bg-sky-500/8"
                 : "border-border bg-secondary/40"
               }`}>
                 <div className="flex items-center gap-2 px-3 py-2">
                   {modelStatus?.downloading
-                    ? <Loader2 className="h-3.5 w-3.5 text-amber-500 animate-spin flex-shrink-0" />
+                    ? <Loader2 className="h-3.5 w-3.5 text-neutral-ink animate-spin flex-shrink-0" />
                     : modelStatus?.on_disk && !modelStatus?.loaded
                     ? <HardDrive className="h-3.5 w-3.5 text-sky-500 flex-shrink-0" />
-                    : <span className={`w-2 h-2 rounded-full flex-shrink-0 ${modelStatus?.loaded ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground/40"}`} />
+                    : <span className={`w-2 h-2 rounded-full flex-shrink-0 ${modelStatus?.loaded ? "bg-positive-solid animate-pulse" : "bg-muted-foreground/40"}`} />
                   }
                   <div className="flex-1 min-w-0">
                     {modelStatus?.downloading ? (
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11.5px] font-medium text-amber-600 dark:text-amber-400">
+                        <span className="text-[11.5px] font-medium text-neutral-ink">
                           Downloading model to volume…
                         </span>
-                        <span className="text-[11px] font-mono tabular-nums text-amber-600 dark:text-amber-400 flex-shrink-0">
+                        <span className="text-[11px] font-mono tabular-nums text-neutral-ink flex-shrink-0">
                           {modelStatus.download_progress}%
                         </span>
                       </div>
                     ) : (
                       <span className={`text-[11.5px] font-medium ${
-                        modelStatus?.loaded ? "text-emerald-700 dark:text-emerald-400"
+                        modelStatus?.loaded ? "text-positive-ink"
                         : modelStatus?.on_disk ? "text-sky-700 dark:text-sky-400"
                         : "text-muted-foreground"
                       }`}>
@@ -1549,9 +1549,9 @@ export default function VoicePage() {
                   ) : null}
                 </div>
                 {modelStatus?.downloading && (
-                  <div className="h-1 w-full bg-amber-500/15">
+                  <div className="h-1 w-full bg-neutral-tint">
                     <div
-                      className="h-full bg-amber-500 transition-all duration-[800ms] ease-out"
+                      className="h-full bg-neutral-solid transition-all duration-[800ms] ease-out"
                       style={{ width: `${modelStatus.download_progress || 0}%` }}
                     />
                   </div>
@@ -1593,7 +1593,7 @@ export default function VoicePage() {
                     aria-label={recording ? "Stop recording" : "Start recording"}
                     className={`relative flex items-center justify-center w-[132px] h-[132px] rounded-full border-2 transition-all ${
                       recording
-                        ? "border-red-500 bg-red-500/10 shadow-[0_0_0_8px_rgba(239,68,68,0.15),0_18px_50px_rgba(239,68,68,0.18)]"
+                        ? "border-negative-solid bg-negative-tint/60 shadow-[0_0_0_8px_rgba(239,68,68,0.15),0_18px_50px_rgba(239,68,68,0.18)]"
                         : micMode === "online"
                         ? "border-sky-500/60 bg-sky-500/8 shadow-[0_0_0_6px_color-mix(in_oklab,hsl(var(--primary))_18%,transparent),0_8px_24px_rgba(0,0,0,0.08)]"
                         : "border-primary/60 bg-primary/8 shadow-[0_0_0_6px_color-mix(in_oklab,hsl(var(--primary))_18%,transparent),0_8px_24px_rgba(0,0,0,0.08)]"
@@ -1601,7 +1601,7 @@ export default function VoicePage() {
                     {recording ? (
                       <div className="flex items-end gap-1" style={{ height: 36 }}>
                         {[0.35, 0.75, 0.55, 1.0, 0.65].map((h, i) => (
-                          <div key={i} className="w-[5px] rounded-full bg-red-400"
+                          <div key={i} className="w-[5px] rounded-full bg-negative-solid"
                             style={{ height: h * 36, animation: `micBar ${0.6 + (i % 3) * 0.15}s ease-in-out ${i * 0.1}s infinite` }} />
                         ))}
                       </div>
@@ -1614,7 +1614,7 @@ export default function VoicePage() {
                   {queueActive && (
                     <button onClick={queuePaused ? resumeQueue : pauseQueue}
                       className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-[calc(100%+8px)] w-9 h-9 rounded-full border flex items-center justify-center transition-colors shadow-sm ${
-                        queuePaused ? "border-amber-500/60 bg-amber-500/15 text-amber-600 dark:text-amber-400" : "border-border bg-card text-muted-foreground hover:text-foreground"
+                        queuePaused ? "border-neutral-line bg-neutral-tint text-neutral-ink" : "border-border bg-card text-muted-foreground hover:text-foreground"
                       }`}>
                       {queuePaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                     </button>
@@ -1625,7 +1625,7 @@ export default function VoicePage() {
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : recording ? (
                     <>
-                      <span className="text-red-400 font-semibold">●REC</span>
+                      <span className="text-negative-ink font-semibold">●REC</span>
                       <span>{String(countdown).padStart(2, "0")}s</span>
                       <span className="text-muted-foreground/50">· tap to stop</span>
                     </>
@@ -1646,7 +1646,7 @@ export default function VoicePage() {
                 {loading && (
                   <div className="w-full px-2">
                     <TranscribingOverlay color={micMode === "online" ? "blue" : "primary"} />
-                    <button onClick={discardTranscription} className="w-full text-[10px] text-red-400 hover:text-red-300 underline underline-offset-2 mt-2 text-center">Discard</button>
+                    <button onClick={discardTranscription} className="w-full text-[10px] text-negative-ink hover:text-negative-ink underline underline-offset-2 mt-2 text-center">Discard</button>
                   </div>
                 )}
               </div>
@@ -1675,7 +1675,7 @@ export default function VoicePage() {
                       <React.Fragment key={i}>
                         <span className="inline-block px-0.5 rounded-sm font-medium bg-primary/22 text-foreground">{e.spoken_name}</span>
                         {" "}
-                        <span className="inline-block px-0.5 rounded-sm font-mono font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-500/12">{e.amount}</span>
+                        <span className="inline-block px-0.5 rounded-sm font-mono font-medium text-positive-ink bg-positive-tint">{e.amount}</span>
                         {i < queue.length - 1 && <span className="text-muted-foreground/40">, </span>}
                       </React.Fragment>
                     ))}
@@ -1695,14 +1695,14 @@ export default function VoicePage() {
                   <div className="flex items-center gap-1.5 mb-3">
                     {queue.map((_, i) => (
                       <div key={i} className={`h-1.5 rounded-full transition-all flex-1 ${
-                        i < queueIndex ? "bg-emerald-500 max-w-6" : i === queueIndex ? "bg-foreground/70 flex-[2]" : "max-w-6 bg-border"
+                        i < queueIndex ? "bg-positive-solid max-w-6" : i === queueIndex ? "bg-foreground/70 flex-[2]" : "max-w-6 bg-border"
                       }`} />
                     ))}
                     <span className="ml-1 text-[11px] font-mono text-muted-foreground/60 flex-shrink-0">{Math.min(queueIndex + 1, queue.length)}/{queue.length}</span>
                   </div>
                   {queueDone ? (
                     <div className={`flex items-center justify-center gap-2 py-5 rounded-xl border text-sm font-medium ${
-                      queueDisplayMode === "online" ? "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-400" : "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      queueDisplayMode === "online" ? "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-400" : "border-positive-line bg-positive-tint/60 text-positive-ink"
                     }`}>
                       <CheckCircle className="h-4 w-4" />
                       {queueDisplayMode === "online" ? "Online payers marked" : "Queue complete"}
@@ -1715,22 +1715,22 @@ export default function VoicePage() {
                           {currentEntry.customer_name ? (
                             <div className="flex items-center gap-1 mt-1 text-[12px] text-muted-foreground">
                               <ChevronRight className="h-3 w-3 opacity-40" />
-                              <span className={`font-medium ${queueDisplayMode === "online" ? "text-sky-700 dark:text-sky-400" : "text-emerald-700 dark:text-emerald-400"}`}>{currentEntry.customer_name}</span>
+                              <span className={`font-medium ${queueDisplayMode === "online" ? "text-sky-700 dark:text-sky-400" : "text-positive-ink"}`}>{currentEntry.customer_name}</span>
                               <span className="font-mono text-[10.5px] text-muted-foreground/50">#{currentEntry.customer_id}</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1 mt-1 text-[12px] text-amber-600 dark:text-amber-400">
+                            <div className="flex items-center gap-1 mt-1 text-[12px] text-neutral-ink">
                               <AlertTriangle className="h-3 w-3" />
                               Low confidence — pick below
                             </div>
                           )}
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <div className={`font-mono text-[22px] font-medium leading-none tracking-tight ${queueDisplayMode === "online" ? "text-sky-700 dark:text-sky-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+                          <div className={`font-mono text-[22px] font-medium leading-none tracking-tight ${queueDisplayMode === "online" ? "text-sky-700 dark:text-sky-400" : "text-positive-ink"}`}>
                             ₹{currentEntry.amount.toLocaleString("en-IN")}
                           </div>
                           {currentEntry.score != null && (
-                            <div className={`text-[10.5px] font-mono mt-1 ${currentEntry.score >= 90 ? "text-emerald-700 dark:text-emerald-400" : currentEntry.score >= 70 ? "text-amber-600 dark:text-amber-400" : "text-red-400"}`}>
+                            <div className={`text-[10.5px] font-mono mt-1 ${currentEntry.score >= 90 ? "text-positive-ink" : currentEntry.score >= 70 ? "text-neutral-ink" : "text-negative-ink"}`}>
                               {Math.round(currentEntry.score)}% match
                             </div>
                           )}
@@ -1773,7 +1773,7 @@ export default function VoicePage() {
                               <span className="flex-1 text-[13px] font-medium text-foreground truncate">{alt.name}</span>
                               <span className="font-mono text-[10.5px] text-muted-foreground/50">#{alt.customer_id}</span>
                               <span className={`font-mono text-[11px] font-medium px-1.5 py-0.5 rounded-full ${
-                                alt.score >= 80 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : alt.score >= 60 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400" : "bg-muted text-muted-foreground"
+                                alt.score >= 80 ? "bg-positive-tint text-positive-ink" : alt.score >= 60 ? "bg-neutral-tint text-neutral-ink" : "bg-muted text-muted-foreground"
                               }`}>{Math.round(alt.score)}%</span>
                             </button>
                           )) : (
@@ -1826,7 +1826,7 @@ export default function VoicePage() {
                         <div className="min-w-0">
                           <p className={`text-[12.5px] font-medium truncate ${isStruck ? "line-through text-muted-foreground" : "text-foreground"}`}>{txn.sender_name || "—"}</p>
                           {isMapped ? (
-                            <p className={`text-[10.5px] flex items-center gap-1 ${isStruck ? "line-through text-muted-foreground/50" : "text-emerald-700 dark:text-emerald-400"}`}>
+                            <p className={`text-[10.5px] flex items-center gap-1 ${isStruck ? "line-through text-muted-foreground/50" : "text-positive-ink"}`}>
                               <CheckCircle className="h-2.5 w-2.5 flex-shrink-0" />
                               {txn.mapped_customer_name}
                               {txn.mapped_customer_type && (
@@ -1837,7 +1837,7 @@ export default function VoicePage() {
                             <p className="text-[10.5px] text-muted-foreground/40 italic">Unmapped</p>
                           )}
                         </div>
-                        <span className={`font-mono text-[12.5px] font-medium flex-shrink-0 ${isStruck ? "line-through text-muted-foreground" : "text-emerald-700 dark:text-emerald-400"}`}>
+                        <span className={`font-mono text-[12.5px] font-medium flex-shrink-0 ${isStruck ? "line-through text-muted-foreground" : "text-positive-ink"}`}>
                           ₹{Number(txn.amount).toLocaleString("en-IN")}
                         </span>
                         <button onClick={() => setStruckUpiIds((prev) => { const next = new Set(prev); next.has(txn.id) ? next.delete(txn.id) : next.add(txn.id); return next; })}
@@ -1863,7 +1863,7 @@ export default function VoicePage() {
                 style={{ background: "radial-gradient(120% 60% at 100% 0%, color-mix(in oklab, hsl(var(--primary)) 45%, transparent) 0%, transparent 60%), hsl(var(--card))" }}>
                 <div className="text-[9px] font-semibold uppercase tracking-[.08em] text-muted-foreground/70 mb-px">₹ Today</div>
                 <div className="font-mono text-[16px] font-medium leading-none tracking-tight text-foreground">{formatCurrency(combinedTotal)}</div>
-                <div className="text-[9.5px] text-emerald-700 dark:text-emerald-400 mt-0.5">↑ {todayCount} with amount</div>
+                <div className="text-[9.5px] text-positive-ink mt-0.5">↑ {todayCount} with amount</div>
                 <div className="absolute right-2 top-1.5 opacity-70">
                   {(() => {
                     const pts = [3.8, 4.2, 3.6, 4.6, 5.1, 4.9, 5.4];
@@ -1912,7 +1912,7 @@ export default function VoicePage() {
                           style={{ gridTemplateColumns: "1fr 96px 36px" }}>
                           <div className="min-w-0">
                             <p className="text-[13px] font-medium text-foreground truncate">{r.customer_name}</p>
-                            <p className="text-[10.5px] text-muted-foreground">#{r.customer_id} · current <span className="text-emerald-700 dark:text-emerald-400 font-semibold font-mono">{formatCurrency(Number(r.amount))}</span></p>
+                            <p className="text-[10.5px] text-muted-foreground">#{r.customer_id} · current <span className="text-positive-ink font-semibold font-mono">{formatCurrency(Number(r.amount))}</span></p>
                           </div>
                           <input type="text" inputMode="numeric" placeholder="amount"
                             value={searchAmounts[r.customer_id] ?? ""}
@@ -2022,14 +2022,14 @@ export default function VoicePage() {
                                   <div className="px-3 py-2.5 flex items-center gap-1.5">
                                     <button onClick={() => setRows((prev) => { const next = [...prev]; const newMode = next[r.rowIdx].payment_mode === "CASH" ? "ONLINE" : "CASH"; next[r.rowIdx] = { ...next[r.rowIdx], payment_mode: newMode, is_paid: newMode === "CASH" }; return next; })}
                                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
-                                        r.payment_mode === "ONLINE" ? "bg-sky-500/12 text-sky-700 dark:text-sky-400 border-sky-500/30" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                                        r.payment_mode === "ONLINE" ? "bg-sky-500/12 text-sky-700 dark:text-sky-400 border-sky-500/30" : "bg-positive-tint/60 text-positive-ink border-positive-line"
                                       }`}>
                                       {r.payment_mode === "ONLINE" ? <Wifi className="h-2.5 w-2.5" /> : <Wallet className="h-2.5 w-2.5" />}
                                       {r.payment_mode}
                                     </button>
                                     <button onClick={() => setRows((prev) => { const next = [...prev]; next[r.rowIdx] = { ...next[r.rowIdx], is_paid: !next[r.rowIdx].is_paid }; return next; })}
                                       className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
-                                        r.is_paid ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                                        r.is_paid ? "bg-positive-tint/60 text-positive-ink border-positive-line" : "bg-neutral-tint/60 text-neutral-ink border-neutral-line"
                                       }`}>
                                       {r.is_paid ? "paid" : "unpaid"}
                                     </button>
@@ -2044,7 +2044,7 @@ export default function VoicePage() {
                                             ? "border-sky-500/40 bg-sky-500/8 text-sky-700 dark:text-sky-400 focus:ring-2 focus:ring-sky-500/20"
                                             : "border-foreground/25 bg-card text-foreground focus:ring-2 focus:ring-primary/25"
                                           : hasAmt
-                                          ? "border-border text-emerald-700 dark:text-emerald-400 focus:border-foreground/30 focus:ring-2 focus:ring-primary/20 focus:bg-card"
+                                          ? "border-border text-positive-ink focus:border-foreground/30 focus:ring-2 focus:ring-primary/20 focus:bg-card"
                                           : "border-border text-foreground focus:border-foreground/30 focus:ring-2 focus:ring-primary/20 focus:bg-card"
                                       }`}
                                     />
@@ -2089,7 +2089,7 @@ export default function VoicePage() {
           <div className="w-px h-7 bg-border flex-shrink-0" />
           <div className="flex items-center gap-3.5 text-[11.5px] text-muted-foreground">
             <span>
-              <span className="font-mono text-emerald-700 dark:text-emerald-400">●</span>{" "}
+              <span className="font-mono text-positive-ink">●</span>{" "}
               <span className="font-mono font-medium text-foreground/80">{ediTot.cashCount + iopTot.cashCount}</span>{" "}
               cash
             </span>
@@ -2199,7 +2199,7 @@ function CircularProgress({
   const circumference = 2 * Math.PI * r;
   const offset = circumference * (1 - value / 100);
   const cx = size / 2;
-  const strokeColor = color === "emerald" ? "#34d399" : color === "blue" ? "#38bdf8" : "var(--color-primary, #a8d3c2)";
+  const strokeColor = color === "emerald" ? "rgb(var(--positive-solid))" : color === "blue" ? "#38bdf8" : "var(--color-primary, #a8d3c2)";
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="flex-shrink-0">
       <circle cx={cx} cy={cx} r={r} fill="none" strokeWidth="2" stroke="currentColor" className="text-border" />

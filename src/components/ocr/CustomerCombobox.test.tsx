@@ -294,14 +294,14 @@ describe("auto-filled customer is coloured by its match score (AF-01..04)", () =
 
   it("green at 90 % and above, amber from 75 %, red below (AF-01)", () => {
     const { unmount } = render(<Harness calls={[]} initial={{ customer_id: 1, match_score: 0.96 }} />);
-    expect(input().className).toMatch(/text-green-600/);
+    expect(input().className).toMatch(/text-positive-ink/);
     expect(input().getAttribute("data-score")).toBe("96");
     unmount();
     const b = render(<Harness calls={[]} initial={{ customer_id: 1, match_score: 0.8 }} />);
-    expect(input().className).toMatch(/text-amber-600/);
+    expect(input().className).toMatch(/text-neutral-ink/);
     b.unmount();
     render(<Harness calls={[]} initial={{ customer_id: 1, match_score: 0.42 }} />);
-    expect(input().className).toMatch(/text-red-500/);
+    expect(input().className).toMatch(/text-negative-ink/);
     expect(input().className).not.toMatch(/text-foreground/);
   });
 
@@ -311,22 +311,22 @@ describe("auto-filled customer is coloured by its match score (AF-01..04)", () =
     expect(input().getAttribute("data-score")).toBeNull();
     unmount();
     render(<Harness calls={[]} initial={{ customer_id: null, match_score: 0.42 }} />);
-    expect(input().className).toMatch(/text-amber-600/);
+    expect(input().className).toMatch(/text-neutral-ink/);
   });
 
   it("the mobile card input is coloured the same way (AF-03)", () => {
     render(<Harness compact={false} calls={[]} initial={{ customer_id: 1, match_score: 0.5 }} />);
-    expect(input().className).toMatch(/text-red-500/);
-    expect(input().className).toMatch(/border-red-500/);
-    expect(input().className).not.toMatch(/border-green-500/);
+    expect(input().className).toMatch(/text-negative-ink/);
+    expect(input().className).toMatch(/border-negative-line/);
+    expect(input().className).not.toMatch(/border-positive-line/);
   });
 
   it("matchTone / scoreTextClass bands (AF-04)", () => {
-    expect(matchTone({ customer_id: 1, match_score: 0.9 })).toMatch(/green/);
-    expect(matchTone({ customer_id: 1, match_score: 0.75 })).toMatch(/amber/);
-    expect(matchTone({ customer_id: 1, match_score: 0.7499 })).toMatch(/red/);
+    expect(matchTone({ customer_id: 1, match_score: 0.9 })).toMatch(/positive/);
+    expect(matchTone({ customer_id: 1, match_score: 0.75 })).toMatch(/neutral/);
+    expect(matchTone({ customer_id: 1, match_score: 0.7499 })).toMatch(/negative/);
     expect(matchTone({ customer_id: null, match_score: 0.95 })).toBeNull();
     expect(matchTone({ customer_id: 1 })).toBeNull();
-    expect(scoreTextClass(1)).toMatch(/green/);
+    expect(scoreTextClass(1)).toMatch(/positive/);
   });
 });

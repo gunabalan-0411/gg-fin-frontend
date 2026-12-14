@@ -48,7 +48,7 @@ export function UpiTxnItem<T extends UpiItemTxn>({ txn, variant, paired, highlig
           : "px-3 py-2 rounded-xl border",
         pickable && (desktop ? "mx-1.5 my-1 rounded-lg border-b-0 bg-primary/10 cursor-pointer" : "bg-primary/10 cursor-pointer"),
         paired
-          ? desktop ? "bg-emerald-50/70 dark:bg-emerald-950/20" : "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40"
+          ? desktop ? "bg-positive-solid/70" : "bg-positive-tint border-positive-line"
           : !pickable && !desktop && (mapped ? "bg-primary/8 border-primary/20" : "bg-card border-border/60"),
         !paired && !pickable && desktop && (mapped ? "bg-primary/[0.08] hover:bg-primary/10" : "hover:bg-muted/60"),
       )}
@@ -62,15 +62,15 @@ export function UpiTxnItem<T extends UpiItemTxn>({ txn, variant, paired, highlig
           {sender}
         </p>
         {paired ? (
-          <p className={cn("flex items-center gap-0.5 mt-0.5 truncate text-emerald-700 dark:text-emerald-400", desktop ? "text-[10.5px]" : "text-xs")}>
+          <p className={cn("flex items-center gap-0.5 mt-0.5 truncate text-positive-ink", desktop ? "text-[10.5px]" : "text-xs")}>
             <CheckCircle className={cn("flex-shrink-0", desktop ? "h-2.5 w-2.5" : "h-3 w-3")} />
             <span className="truncate">{paired.customerName}</span>
             {paired.auto && (
-              <span data-testid="upi-auto" title="Applied automatically: this UPI id is already saved for this customer" className="ml-1 flex-shrink-0 rounded bg-emerald-500/15 px-1 py-px text-[8.5px] font-bold uppercase">Auto</span>
+              <span data-testid="upi-auto" title="Applied automatically: this UPI id is already saved for this customer" className="ml-1 flex-shrink-0 rounded bg-positive-tint px-1 py-px text-[8.5px] font-bold uppercase">Auto</span>
             )}
           </p>
         ) : mapped ? (
-          <p className={cn("flex items-center gap-0.5 mt-0.5 truncate text-emerald-700 dark:text-emerald-400", desktop ? "text-[10.5px]" : "text-xs")}>
+          <p className={cn("flex items-center gap-0.5 mt-0.5 truncate text-positive-ink", desktop ? "text-[10.5px]" : "text-xs")}>
             <CheckCircle className={cn("flex-shrink-0", desktop ? "h-2.5 w-2.5" : "h-3 w-3")} />
             <span className="truncate">{txn.mapped_customer_name}</span>
             {txn.mapped_customer_type && (
@@ -91,7 +91,7 @@ export function UpiTxnItem<T extends UpiItemTxn>({ txn, variant, paired, highlig
       <span className={cn(
         "flex-shrink-0 font-semibold",
         desktop ? "text-[12.5px] font-mono" : "text-sm font-bold",
-        paired ? "line-through text-muted-foreground" : "text-emerald-700 dark:text-emerald-400",
+        paired ? "line-through text-muted-foreground" : "text-positive-ink",
       )}>
         {inr(txn.amount)}
       </span>
@@ -111,7 +111,7 @@ export function UpiTxnItem<T extends UpiItemTxn>({ txn, variant, paired, highlig
           title={`Apply ${inr(txn.amount)} as ONLINE + Paid`}
           className={cn(
             "flex-shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors",
-            "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 border-emerald-200 dark:border-emerald-800/50",
+            "text-positive-ink bg-positive-tint hover:bg-positive-tint dark:hover:bg-positive-tint border-positive-line",
             desktop && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
           )}
         >

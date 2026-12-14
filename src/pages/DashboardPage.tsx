@@ -194,9 +194,9 @@ function HeroCard({ trend, prev }: { trend: MonthlyProfit; prev: MonthlyProfit |
       barW: Math.round((trend.edi_profit / Math.max(trend.iop_profit, 1)) * 100), neg: false, eq: false },
     { sign: "=", color: "hsl(var(--muted-foreground))", label: "Revenue",
       value: revenue, pct: null, barW: 100, neg: false, eq: false },
-    { sign: "+", color: "#10b981", label: "Unclaimed",
+    { sign: "+", color: "hsl(var(--pos))", label: "Unclaimed",
       value: trend.unclaimed, pct: null, barW: Math.round((trend.unclaimed / Math.max(revenue, 1)) * 100), neg: false, eq: false },
-    { sign: "−", color: "#f59e0b", label: "Defaulted",
+    { sign: "−", color: "hsl(var(--neg))", label: "Defaulted",
       value: trend.defaulted, pct: null, barW: Math.round((trend.defaulted / Math.max(revenue, 1)) * 100), neg: true, eq: false },
     { sign: "−", color: "hsl(var(--warn))", label: "Expenses",
       value: trend.expense, pct: Math.round((trend.expense / Math.max(revenue, 1)) * 100),
@@ -228,7 +228,7 @@ function HeroCard({ trend, prev }: { trend: MonthlyProfit; prev: MonthlyProfit |
         <span>Revenue <b className="font-medium" style={{ color: "hsl(var(--foreground))", fontFamily: "var(--font-mono, ui-monospace)" }}>{fmt(revenue)}</b></span>
         <span className="w-px h-3 bg-border" />
         <span>Margin <b className="font-medium" style={{ color: "hsl(var(--foreground))", fontFamily: "var(--font-mono, ui-monospace)" }}>{Math.round((trend.net_profit / Math.max(revenue, 1)) * 100)}%</b></span>
-        {trend.unclaimed > 0 && (<><span className="w-px h-3 bg-border" /><span>Unclaimed <b className="font-medium" style={{ color: "#10b981", fontFamily: "var(--font-mono, ui-monospace)" }}>+{fmt(trend.unclaimed)}</b></span></>)}
+        {trend.unclaimed > 0 && (<><span className="w-px h-3 bg-border" /><span>Unclaimed <b className="font-medium" style={{ color: "hsl(var(--pos))", fontFamily: "var(--font-mono, ui-monospace)" }}>+{fmt(trend.unclaimed)}</b></span></>)}
         {trend.defaulted > 0 && (<><span className="w-px h-3 bg-border" /><span>Defaulted <b className="font-medium" style={{ color: "hsl(var(--neg))", fontFamily: "var(--font-mono, ui-monospace)" }}>−{fmt(trend.defaulted)}</b></span></>)}
         {prev && (<><span className="w-px h-3 bg-border" /><span style={{ color: isUp ? "hsl(var(--pos))" : "hsl(var(--neg))" }}>{isUp ? "↑" : "↓"} {fmt(Math.abs(trend.net_profit - prev.net_profit))} vs prev month</span></>)}
       </div>
@@ -314,15 +314,15 @@ function CompositionCard({ trend }: { trend: MonthlyProfit }) {
           ))}
           {trend.unclaimed > 0 && (
             <div className="grid items-center border-t border-border/50 pt-2.5" style={{ gridTemplateColumns: "12px 1fr auto auto", gap: 10, fontSize: 13 }}>
-              <span className="rounded-sm" style={{ width: 10, height: 10, background: "#10b981", borderRadius: 3 }} />
+              <span className="rounded-sm" style={{ width: 10, height: 10, background: "hsl(var(--pos))", borderRadius: 3 }} />
               <span className="text-foreground/70 font-medium">Unclaimed</span>
-              <span style={{ fontFamily: "var(--font-mono, ui-monospace)", color: "#10b981", fontWeight: 500 }}>+{fmt(trend.unclaimed)}</span>
+              <span style={{ fontFamily: "var(--font-mono, ui-monospace)", color: "hsl(var(--pos))", fontWeight: 500 }}>+{fmt(trend.unclaimed)}</span>
               <span className="text-muted-foreground text-right" style={{ fontFamily: "var(--font-mono, ui-monospace)", fontSize: 11.5, width: 36 }}></span>
             </div>
           )}
           {trend.defaulted > 0 && (
             <div className="grid items-center border-t border-border/50 pt-2.5" style={{ gridTemplateColumns: "12px 1fr auto auto", gap: 10, fontSize: 13 }}>
-              <span className="rounded-sm" style={{ width: 10, height: 10, background: "#f59e0b", borderRadius: 3 }} />
+              <span className="rounded-sm" style={{ width: 10, height: 10, background: "hsl(var(--neg))", borderRadius: 3 }} />
               <span className="text-foreground/70 font-medium">Defaulted</span>
               <span style={{ fontFamily: "var(--font-mono, ui-monospace)", color: "hsl(var(--neg))", fontWeight: 500 }}>−{fmt(trend.defaulted)}</span>
               <span className="text-muted-foreground text-right" style={{ fontFamily: "var(--font-mono, ui-monospace)", fontSize: 11.5, width: 36 }}></span>
@@ -462,12 +462,12 @@ function IopCalendar() {
                 className={`relative flex flex-col items-center justify-center rounded-lg transition-colors ${
                   isSelected ? "bg-foreground text-background" :
                   isToday ? "bg-primary/15 text-primary" :
-                  hasCust ? "hover:bg-green-500/10" : "hover:bg-muted"
+                  hasCust ? "hover:bg-positive-tint/60" : "hover:bg-muted"
                 }`}
                 style={{ height: 40, fontSize: 12.5, fontFamily: "var(--font-mono, ui-monospace)" }}>
                 {day}
                 {hasCust && !isSelected && (
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-green-500" />
+                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-positive-solid" />
                 )}
               </button>
             );
@@ -996,7 +996,7 @@ function EdiDefaultersTable({ data, loading }: { data: EdiDefaulter[] | undefine
                   <td className="px-4 py-2.5 text-foreground tabular-nums">{fmt(c.outstanding_balance)}</td>
                   <td className="px-4 py-2.5 text-muted-foreground">{fmtDate(c.last_payment_date)}</td>
                   <td className="px-4 py-2.5">
-                    <span className={`text-xs font-bold ${c.days_overdue > 180 ? "text-red-500" : "text-amber-500"}`}>{c.days_overdue}d</span>
+                    <span className={`text-xs font-bold ${c.days_overdue > 180 ? "text-negative-ink" : "text-neutral-ink"}`}>{c.days_overdue}d</span>
                   </td>
                 </tr>
                 );
@@ -1113,9 +1113,9 @@ function IopDuesTable({ data, loading }: { data: IopMonthlyDue[] | undefined; lo
                   </td>
                   <td className="px-4 py-2.5 text-muted-foreground text-xs">{c.frequency}×</td>
                   <td className="px-4 py-2.5 text-foreground tabular-nums">{fmt(c.monthly_interest * (c.payments_due_so_far / Math.max(1, c.frequency)))}</td>
-                  <td className="px-4 py-2.5 text-green-500 tabular-nums">{fmt(c.paid_this_month)}</td>
+                  <td className="px-4 py-2.5 text-positive-ink tabular-nums">{fmt(c.paid_this_month)}</td>
                   <td className="px-4 py-2.5">
-                    <span className={`text-xs font-bold ${c.due_this_month > 0 ? "text-red-500" : "text-green-500"}`}>
+                    <span className={`text-xs font-bold ${c.due_this_month > 0 ? "text-negative-ink" : "text-positive-ink"}`}>
                       {c.due_this_month > 0 ? fmt(c.due_this_month) : "✓ Paid"}
                     </span>
                   </td>
@@ -1183,9 +1183,9 @@ export default function DashboardPage() {
       delta: prev ? momDelta(trend.expense, prev.expense) : "—", deltaLbl: "vs prev month", up: !prev || trend.expense <= prev.expense },
     { lbl: "Net profit", value: trend.net_profit, pts: monthlyTrends.map((m) => m.net_profit), color: "var(--trend-net)",
       delta: prev ? momDelta(trend.net_profit, prev.net_profit) : "—", deltaLbl: "vs prev month", up: !prev || trend.net_profit >= prev.net_profit },
-    { lbl: "Unclaimed", value: trend.unclaimed, pts: monthlyTrends.map((m) => m.unclaimed), color: "#10b981",
+    { lbl: "Unclaimed", value: trend.unclaimed, pts: monthlyTrends.map((m) => m.unclaimed), color: "hsl(var(--pos))",
       delta: prev ? momDelta(trend.unclaimed, prev.unclaimed) : "—", deltaLbl: "vs prev month", up: !prev || trend.unclaimed >= prev.unclaimed },
-    { lbl: "Defaulted", value: trend.defaulted, pts: monthlyTrends.map((m) => m.defaulted), color: "#f59e0b",
+    { lbl: "Defaulted", value: trend.defaulted, pts: monthlyTrends.map((m) => m.defaulted), color: "hsl(var(--neg))",
       delta: prev ? momDelta(trend.defaulted, prev.defaulted) : "—", deltaLbl: "vs prev month", up: !prev || trend.defaulted <= prev.defaulted },
   ] : [];
 

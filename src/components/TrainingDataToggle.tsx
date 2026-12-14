@@ -22,7 +22,7 @@ export function TrainingDataToggle({
       />
       <span className="whitespace-nowrap text-[11.5px] font-medium text-muted-foreground">Save data for training</span>
       {notConnected && (
-        <span data-testid="training-drive-warning" className="whitespace-nowrap text-[11px] text-amber-600 dark:text-amber-400">
+        <span data-testid="training-drive-warning" className="whitespace-nowrap text-[11px] text-neutral-ink">
           Drive not connected — connect it in Settings
         </span>
       )}

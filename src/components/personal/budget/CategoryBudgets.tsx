@@ -11,15 +11,15 @@ import { keyOf, monthLabel, num, rupees, shiftMonth, signed } from "./format";
 type Row = PersonalBudgetView["categories"][number];
 
 const GRID = "grid grid-cols-2 items-center gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1.7fr)_7.5rem_5.5rem_6rem_5.5rem_6.5rem]";
-const OK = "text-emerald-700 dark:text-emerald-400";
-const OVER = "text-red-700 dark:text-red-400";
+const OK = "text-positive-ink";
+const OVER = "text-negative-ink";
 
 export function CategoryBudgets({ month }: { month: string }) {
   const { data, isLoading, isError } = usePersonalBudget(month);
   const [showOthers, setShowOthers] = useState(false);
 
   if (isLoading) return <div data-testid="budget-loading" className="h-64 animate-pulse rounded-xl border border-border bg-card/60" />;
-  if (isError || !data) return <div className="rounded-xl border border-border bg-card p-6 text-sm text-red-700 dark:text-red-400">Could not load your budget</div>;
+  if (isError || !data) return <div className="rounded-xl border border-border bg-card p-6 text-sm text-negative-ink">Could not load your budget</div>;
 
   const inUse = data.categories.filter((c) => c.budget !== null || num(c.spent) > 0);
   const others = data.categories.filter((c) => c.budget === null && num(c.spent) <= 0);
@@ -108,7 +108,7 @@ function Statement({ data, month }: { data: PersonalBudgetView; month: string })
         <Figure label={left < 0 ? "Over by" : "Left"} testId="st-left" value={rupees(Math.abs(left))} tone={left < 0 ? OVER : OK} strong />
       </dl>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${Math.round(pct)}% of what is available has been spent`}>
-        <div data-testid="st-bar" className={cn("h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none", over ? "bg-[hsl(var(--neg))]" : pct >= 80 ? "bg-amber-500" : "bg-primary")} style={{ width: `${pct}%` }} />
+        <div data-testid="st-bar" className={cn("h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none", over ? "bg-[hsl(var(--neg))]" : pct >= 80 ? "bg-neutral-solid" : "bg-primary")} style={{ width: `${pct}%` }} />
       </div>
       <p data-testid="st-note" className="mt-2 text-xs text-muted-foreground">
         {left < 0 ? `${rupees(Math.abs(left))} over what was available` : `${rupees(left)} left`}
@@ -151,7 +151,7 @@ function CategoryRow({ row: c }: { row: Row }) {
           </div>
           {available !== null && (
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${c.name}: ${Math.round(pct)}% of what is available spent`}>
-              <div data-testid="budget-bar" className={cn("h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none", gone ? "bg-[hsl(var(--neg))]" : pct >= 80 ? "bg-amber-500" : "bg-primary")} style={{ width: `${pct}%` }} />
+              <div data-testid="budget-bar" className={cn("h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none", gone ? "bg-[hsl(var(--neg))]" : pct >= 80 ? "bg-neutral-solid" : "bg-primary")} style={{ width: `${pct}%` }} />
             </div>
           )}
           {c.subs.length > 0 && (

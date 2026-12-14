@@ -54,8 +54,8 @@ export default function AccountAdjustmentsPage() {
               ? key === "expenses"
                 ? "bg-foreground/10 text-foreground"
                 : key === "unclaimed"
-                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                : "bg-red-500/15 text-red-600 dark:text-red-400"
+                ? "bg-neutral-tint text-neutral-ink"
+                : "bg-negative-tint text-negative-ink"
               : "text-muted-foreground"
           )}
         >
@@ -150,7 +150,7 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
         <div>
           <h1 className={cn("font-bold text-foreground", isMobile ? "text-lg" : "text-xl")}>{personal ? "Personal expenses" : "Expenses"}</h1>
           <p className="text-sm text-muted-foreground">
-            Total: <span data-testid="expenses-total" className="text-red-400 font-semibold">{formatCurrency(total)}</span>
+            Total: <span data-testid="expenses-total" className="text-negative-ink font-semibold">{formatCurrency(total)}</span>
             {" · "}{(expenses as Expense[]).length} records{filtered && " (filtered)"}
           </p>
         </div>
@@ -179,8 +179,8 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
 
       {/* Old expenses that still need a category */}
       {ungroupedCount > 0 && (
-        <div data-testid="legacy-banner" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm">
-          <span className="text-amber-700 dark:text-amber-400">
+        <div data-testid="legacy-banner" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-line bg-neutral-tint/60 px-4 py-2.5 text-sm">
+          <span className="text-neutral-ink">
             <ListTree className="mr-1.5 inline h-4 w-4" />
             {ungroupedCount} old expense{ungroupedCount === 1 ? " has" : "s have"} no category yet.
           </span>
@@ -235,7 +235,7 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
                       <span className="text-xs text-muted-foreground font-mono">#{e.id}</span>
                       <span className="text-xs text-muted-foreground">{formatDate(e.date)}</span>
                     </div>
-                    <p className="text-xl font-bold text-red-400">{formatCurrency(Number(e.amount))}</p>
+                    <p className="text-xl font-bold text-negative-ink">{formatCurrency(Number(e.amount))}</p>
                     <p className="mt-1 text-xs text-foreground/80">{catCell(e)} · <span className="text-muted-foreground">{personCell(e)}</span>{personal && e.account_name && <span className="text-muted-foreground"> · from {e.account_name}</span>}</p>
                     {e.notes && <p className="text-xs text-muted-foreground mt-1 truncate">{e.notes}</p>}
                   </div>
@@ -248,7 +248,7 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
                     </button>
                     <button
                       onClick={() => setConfirmDelete(e)}
-                      className="h-8 w-8 flex items-center justify-center rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
+                      className="h-8 w-8 flex items-center justify-center rounded-lg border border-negative-line text-negative-ink hover:bg-negative-tint/60 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -258,7 +258,7 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
             ))}
             <div data-testid="expenses-footer-total" className="flex items-center justify-between rounded-xl border border-border bg-secondary/50 px-4 py-3">
               <span className="text-sm font-bold">Total expense · {sorted.length}</span>
-              <span className="font-bold text-red-400">{formatCurrency(total)}</span>
+              <span className="font-bold text-negative-ink">{formatCurrency(total)}</span>
             </div>
           </div>
         )
@@ -302,7 +302,7 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
                     <td className="px-4 py-3">{catCell(e)}</td>
                     <td className="px-4 py-3 text-muted-foreground">{personCell(e)}</td>
                     {personal && <td data-testid="expense-account" className="px-4 py-3 text-muted-foreground">{e.account_name ?? <span className="text-muted-foreground/60">—</span>}</td>}
-                    <td className="px-4 py-3 font-semibold text-red-400">{formatCurrency(Number(e.amount))}</td>
+                    <td className="px-4 py-3 font-semibold text-negative-ink">{formatCurrency(Number(e.amount))}</td>
                     <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">{e.notes ?? "—"}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
@@ -321,7 +321,7 @@ export function ExpensesSection({ isMobile = false, scope = "office" }: { isMobi
                 <tfoot>
                   <tr data-testid="expenses-footer-total" className="border-t-2 border-border bg-secondary/50">
                     <td className="px-4 py-3 font-bold" colSpan={personal ? 5 : 4}>Total expense · {sorted.length} {sorted.length === 1 ? "record" : "records"}</td>
-                    <td className="px-4 py-3 font-bold text-red-400">{formatCurrency(total)}</td>
+                    <td className="px-4 py-3 font-bold text-negative-ink">{formatCurrency(total)}</td>
                     <td colSpan={2} />
                   </tr>
                 </tfoot>
@@ -383,7 +383,7 @@ function UnclaimedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
         <div>
           <h1 className={cn("font-bold text-foreground", isMobile ? "text-lg" : "text-xl")}>Unclaimed Amount</h1>
           <p className="text-sm text-muted-foreground">
-            Total: <span className="text-amber-400 font-semibold">{formatCurrency(total)}</span>
+            Total: <span className="text-neutral-ink font-semibold">{formatCurrency(total)}</span>
             {" · "}{records.length} records
           </p>
         </div>
@@ -411,7 +411,7 @@ function UnclaimedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
                 amount={Number(r.amount)}
                 date={r.date}
                 notes={r.notes}
-                amountColor="text-amber-400"
+                amountColor="text-neutral-ink"
                 onDelete={() => setConfirmDelete(r)}
               />
             ))}
@@ -446,7 +446,7 @@ function UnclaimedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
                     </td>
                     <td className="px-4 py-3 text-muted-foreground font-mono text-xs">{r.customer_id ?? "—"}</td>
                     <td className="px-4 py-3 text-foreground font-medium">{r.customer_name ?? <span className="text-muted-foreground italic">Unknown</span>}</td>
-                    <td className="px-4 py-3 font-semibold text-amber-400">{formatCurrency(Number(r.amount))}</td>
+                    <td className="px-4 py-3 font-semibold text-neutral-ink">{formatCurrency(Number(r.amount))}</td>
                     <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">{r.notes ?? "—"}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end">
@@ -466,7 +466,7 @@ function UnclaimedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
       {isMobile && (
         <button
           onClick={() => setShowForm(true)}
-          className="fixed right-4 bottom-[104px] z-50 h-14 w-14 flex items-center justify-center rounded-full bg-amber-500 text-white shadow-2xl shadow-amber-500/30 transition-all active:scale-95"
+          className="fixed right-4 bottom-[104px] z-50 h-14 w-14 flex items-center justify-center rounded-full bg-neutral-solid text-on-solid shadow-2xl shadow-neutral-solid/30 transition-all active:scale-95"
         >
           <Plus className="h-6 w-6" />
         </button>
@@ -508,7 +508,7 @@ function DefaultedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
         <div>
           <h1 className={cn("font-bold text-foreground", isMobile ? "text-lg" : "text-xl")}>Defaulted Amount</h1>
           <p className="text-sm text-muted-foreground">
-            Total: <span className="text-red-400 font-semibold">{formatCurrency(total)}</span>
+            Total: <span className="text-negative-ink font-semibold">{formatCurrency(total)}</span>
             {" · "}{records.length} records
           </p>
         </div>
@@ -536,7 +536,7 @@ function DefaultedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
                 amount={Number(r.amount)}
                 date={r.date}
                 notes={r.notes}
-                amountColor="text-red-400"
+                amountColor="text-negative-ink"
                 onDelete={() => setConfirmDelete(r)}
               />
             ))}
@@ -569,7 +569,7 @@ function DefaultedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
                     <td className="px-4 py-3"><ProductBadge product={r.product} /></td>
                     <td className="px-4 py-3 text-muted-foreground font-mono text-xs">{r.customer_id ?? "—"}</td>
                     <td className="px-4 py-3 text-foreground font-medium">{r.customer_name ?? <span className="text-muted-foreground italic">Unknown</span>}</td>
-                    <td className="px-4 py-3 font-semibold text-red-400">{formatCurrency(Number(r.amount))}</td>
+                    <td className="px-4 py-3 font-semibold text-negative-ink">{formatCurrency(Number(r.amount))}</td>
                     <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">{r.notes ?? "—"}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end">
@@ -589,7 +589,7 @@ function DefaultedBalancesSection({ isMobile = false }: { isMobile?: boolean }) 
       {isMobile && (
         <button
           onClick={() => setShowForm(true)}
-          className="fixed right-4 bottom-[104px] z-50 h-14 w-14 flex items-center justify-center rounded-full bg-red-500 text-white shadow-2xl shadow-red-500/30 transition-all active:scale-95"
+          className="fixed right-4 bottom-[104px] z-50 h-14 w-14 flex items-center justify-center rounded-full bg-negative-solid text-on-solid shadow-2xl shadow-negative-solid/30 transition-all active:scale-95"
         >
           <Plus className="h-6 w-6" />
         </button>
@@ -656,7 +656,7 @@ function BalanceCard({
         </div>
         <button
           onClick={onDelete}
-          className="flex-shrink-0 h-9 w-9 flex items-center justify-center rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
+          className="flex-shrink-0 h-9 w-9 flex items-center justify-center rounded-xl border border-negative-line text-negative-ink hover:bg-negative-tint/60 transition-colors"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -868,8 +868,8 @@ function UnclaimedBalanceFormModal({ onClose, onSave }: { onClose: () => void; o
           <Input value={lookingUp ? "Looking up…" : customerName}
             onChange={(e) => !lookingUp && setCustomerName(e.target.value)}
             placeholder="Auto-fetched or type manually"
-            className={cn(lookupError ? "border-red-500" : "")} />
-          {lookupError && <p className="text-xs text-red-400 mt-1">{lookupError}</p>}
+            className={cn(lookupError ? "border-negative-solid" : "")} />
+          {lookupError && <p className="text-xs text-negative-ink mt-1">{lookupError}</p>}
         </div>
         <div>
           <label className="block text-xs font-medium text-muted-foreground mb-1">Amount</label>
@@ -951,8 +951,8 @@ function DefaultedBalanceFormModal({ onClose, onSave }: { onClose: () => void; o
           <Input value={lookingUp ? "Looking up…" : customerName}
             onChange={(e) => !lookingUp && setCustomerName(e.target.value)}
             placeholder="Auto-fetched or type manually"
-            className={cn(lookupError ? "border-red-500" : "")} />
-          {lookupError && <p className="text-xs text-red-400 mt-1">{lookupError}</p>}
+            className={cn(lookupError ? "border-negative-solid" : "")} />
+          {lookupError && <p className="text-xs text-negative-ink mt-1">{lookupError}</p>}
         </div>
         <div>
           <label className="block text-xs font-medium text-muted-foreground mb-1">Amount</label>

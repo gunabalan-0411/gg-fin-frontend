@@ -201,10 +201,10 @@ function SavingForm({ initial, busy, onSave, onClose }: { initial: PersonalSavin
 // ── Friendly lends ────────────────────────────────────────────────────────────────────────────────────────
 /** The date a lend is to be chased (or a borrow paid back): the day, flagged Overdue / Today; a settled one just says so. */
 function dueBadge(settled: boolean, date: string | null | undefined, settledLabel: string, flagTestId: string) {
-  if (settled) return <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-700 dark:text-emerald-400">{settledLabel}</span>;
+  if (settled) return <span className="rounded-full bg-positive-tint/60 px-2 py-0.5 text-[11px] text-positive-ink">{settledLabel}</span>;
   if (!date) return <span className="text-muted-foreground">—</span>;
   const t = today();
-  const tone = date < t ? "bg-red-500/10 text-red-600 dark:text-red-400" : date === t ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "";
+  const tone = date < t ? "bg-negative-tint/60 text-negative-ink" : date === t ? "bg-neutral-tint/60 text-neutral-ink" : "";
   const note = date < t ? "Overdue" : date === t ? "Today" : "";
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -360,7 +360,7 @@ const pct = (n: number) => `${n > 0 ? "+" : ""}${parseFloat(n.toFixed(1))}%`;
 function GainCell({ r }: { r: PersonalInvestment }) {
   if (!hasValue(r)) return <span className="text-muted-foreground">—</span>;
   const gain = num(r.current_value) - num(r.amount);
-  const tone = gain > 0 ? "text-emerald-600 dark:text-emerald-400" : gain < 0 ? "text-red-600 dark:text-red-400" : "text-muted-foreground";
+  const tone = gain > 0 ? "text-positive-ink" : gain < 0 ? "text-negative-ink" : "text-muted-foreground";
   return (
     <span data-testid="gain" className={cn("font-medium", tone)} style={{ fontFamily: MONO }}>
       {gain > 0 ? "+" : gain < 0 ? "−" : ""}{formatCurrency(Math.abs(gain))} <span className="text-[11px] font-normal">({pct((gain / num(r.amount)) * 100)})</span>
@@ -391,7 +391,7 @@ export function InvestmentsSection({ isMobile }: { isMobile: boolean }) {
           {valued.length > 0 && (
             <>
               {" · "}worth now <b className="text-foreground" style={{ fontFamily: MONO }}>{formatCurrency(worth)}</b>
-              {" · "}<b data-testid="investments-gain" className={gain > 0 ? "text-emerald-600 dark:text-emerald-400" : gain < 0 ? "text-red-600 dark:text-red-400" : "text-foreground"} style={{ fontFamily: MONO }}>
+              {" · "}<b data-testid="investments-gain" className={gain > 0 ? "text-positive-ink" : gain < 0 ? "text-negative-ink" : "text-foreground"} style={{ fontFamily: MONO }}>
                 {gain > 0 ? "gain +" : gain < 0 ? "loss −" : "no change "}{gain === 0 ? "" : formatCurrency(Math.abs(gain))}{valuedCost > 0 && gain !== 0 ? ` (${pct((gain / valuedCost) * 100)})` : ""}
               </b>
             </>
@@ -591,7 +591,7 @@ export function ActionsSection({ isMobile }: { isMobile: boolean }) {
           { label: "Amount", right: true, cell: (r) => <span style={{ fontFamily: MONO }} className="font-medium">{formatCurrency(num(r.amount))}</span> },
           { label: "Balance", right: true, cell: (r) => r.balance != null && String(r.balance) !== "" ? <span style={{ fontFamily: MONO }}>{formatCurrency(num(r.balance))}</span> : "—" },
           { label: "Status", cell: (r) => r.is_done
-            ? <span data-testid="action-done" className="inline-flex items-center gap-1 text-emerald-500"><Check className="h-3.5 w-3.5" />Done</span>
+            ? <span data-testid="action-done" className="inline-flex items-center gap-1 text-positive-ink"><Check className="h-3.5 w-3.5" />Done</span>
             : <span data-testid="action-pending" className="text-muted-foreground">Pending</span> },
         ]} />
       {!isLoading && <TransferSummary rows={rows} />}

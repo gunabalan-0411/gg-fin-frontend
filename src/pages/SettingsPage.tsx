@@ -35,10 +35,10 @@ function IcoWrap({ children, size = 26, variant = "default", radius = 6 }: {
 }) {
   const vs: Record<string, CSSProperties> = {
     default: { background: "hsl(var(--muted))",             color: "hsl(var(--muted-foreground))" },
-    ok:      { background: "hsl(var(--pos) / 0.14)",         color: "hsl(var(--pos))" },
-    warn:    { background: "hsl(var(--warn) / 0.22)",        color: "#a07a1f" },
+    ok:      { background: "rgb(var(--positive-tint))",         color: "rgb(var(--positive-ink))" },
+    warn:    { background: "rgb(var(--neutral-tint))",        color: "rgb(var(--neutral-ink))" },
     info:    { background: "rgba(91,141,184,.14)",            color: "#5b8db8" },
-    neg:     { background: "hsl(var(--neg) / 0.14)",         color: "hsl(var(--neg))" },
+    neg:     { background: "rgb(var(--negative-tint))",         color: "rgb(var(--negative-ink))" },
     dark:    { background: "hsl(var(--foreground))",         color: "hsl(var(--background))" },
   };
   return (
@@ -50,9 +50,9 @@ function IcoWrap({ children, size = 26, variant = "default", radius = 6 }: {
 
 function Pill({ children, variant = "mute" }: { children: ReactNode; variant?: "pos"|"warn"|"neg"|"info"|"mute" }) {
   const vs: Record<string, CSSProperties> = {
-    pos:  { background:"hsl(var(--pos) / 0.14)",  color:"hsl(var(--pos))" },
-    warn: { background:"hsl(var(--warn) / 0.22)", color:"#a07a1f" },
-    neg:  { background:"hsl(var(--neg) / 0.14)",  color:"hsl(var(--neg))" },
+    pos:  { background:"rgb(var(--positive-tint))",  color:"rgb(var(--positive-ink))" },
+    warn: { background:"rgb(var(--neutral-tint))", color:"rgb(var(--neutral-ink))" },
+    neg:  { background:"rgb(var(--negative-tint))",  color:"rgb(var(--negative-ink))" },
     info: { background:"rgba(91,141,184,.14)",     color:"#5b8db8" },
     mute: { background:"hsl(var(--muted))",        color:"hsl(var(--muted-foreground))" },
   };
@@ -90,9 +90,9 @@ function Btn({ children, onClick, disabled, variant = "default", sm }: {
   const vs: Record<string, [CSSProperties, CSSProperties]> = {
     default: [{ background:"hsl(var(--card))",           borderColor:"hsl(var(--border))", color:"hsl(var(--foreground))" },   { background:"hsl(var(--muted))" }],
     primary: [{ background:"hsl(var(--foreground))",     borderColor:"hsl(var(--foreground))", color:"hsl(var(--background))" }, { background:"hsl(var(--foreground) / 0.85)" }],
-    warn:    [{ background:"hsl(var(--warn) / 0.22)",    color:"#a07a1f" },                                                      { background:"hsl(var(--warn) / 0.32)" }],
+    warn:    [{ background:"rgb(var(--neutral-tint))",    color:"rgb(var(--neutral-ink))" },                                                      { background:"rgb(var(--neutral-line))" }],
     ghost:   [{ background:"transparent",                color:"hsl(var(--muted-foreground))" },                                { background:"hsl(var(--muted))", color:"hsl(var(--foreground))" }],
-    danger:  [{ background:"hsl(var(--neg) / 0.14)",     color:"hsl(var(--neg))" },                                             { background:"hsl(var(--neg) / 0.24)" }],
+    danger:  [{ background:"rgb(var(--negative-tint))",     color:"rgb(var(--negative-ink))" },                                             { background:"rgb(var(--negative-line))" }],
     tint:    [{ background:"hsl(var(--primary) / 0.65)", color:"hsl(var(--foreground))" },                                      { background:"hsl(var(--primary) / 0.80)" }],
   };
   const [normal, hover] = vs[variant];
@@ -135,7 +135,7 @@ function RestoreModal({ restore, onConfirm, onClose }: { restore: RestoreState; 
       <div style={{ width:"100%", maxWidth:460, background:"hsl(var(--card))", border:"1px solid hsl(var(--border))", borderRadius:16, padding:24 }}>
         {restore.phase === "confirm" && <>
           <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
-            <AlertCircle size={22} style={{ color:"#a07a1f", flexShrink:0 }}/>
+            <AlertCircle size={22} style={{ color:"rgb(var(--neutral-ink))", flexShrink:0 }}/>
             <p style={{ margin:0, fontWeight:600, fontSize:16, color:"hsl(var(--foreground))" }}>Restore Database?</p>
           </div>
           <p style={{ margin:"0 0 20px", fontSize:13, color:"hsl(var(--muted-foreground))", lineHeight:1.5 }}>
@@ -163,7 +163,7 @@ function RestoreModal({ restore, onConfirm, onClose }: { restore: RestoreState; 
         </>}
         {restore.phase === "done" && <>
           <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
-            <CheckCircle size={22} style={{ color:"hsl(var(--pos))", flexShrink:0 }}/>
+            <CheckCircle size={22} style={{ color:"rgb(var(--positive-ink))", flexShrink:0 }}/>
             <p style={{ margin:0, fontWeight:600, fontSize:16, color:"hsl(var(--foreground))" }}>Restore Complete</p>
           </div>
           <p style={{ margin:"0 0 20px", fontSize:13, color:"hsl(var(--muted-foreground))" }}>{restore.message}</p>
@@ -171,7 +171,7 @@ function RestoreModal({ restore, onConfirm, onClose }: { restore: RestoreState; 
         </>}
         {restore.phase === "error" && <>
           <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
-            <AlertCircle size={22} style={{ color:"hsl(var(--neg))", flexShrink:0 }}/>
+            <AlertCircle size={22} style={{ color:"rgb(var(--negative-ink))", flexShrink:0 }}/>
             <p style={{ margin:0, fontWeight:600, fontSize:16, color:"hsl(var(--foreground))" }}>Restore Failed</p>
           </div>
           <p style={{ margin:"0 0 20px", fontSize:13, color:"hsl(var(--muted-foreground))", wordBreak:"break-word" }}>{restore.message}</p>
@@ -488,7 +488,7 @@ function UpiImportSection({
           <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6, fontSize:11.5, color:"hsl(var(--muted-foreground))", fontFamily:monoFont }}>
             <span>{syncProgress.stage==="listing" ? "Fetching email list…" : `${syncProgress.processed} / ${syncProgress.total} emails`}</span>
             <span>
-              {syncProgress.imported>0 && <span style={{ color:"hsl(var(--pos))", marginRight:8 }}>{syncProgress.imported} imported</span>}
+              {syncProgress.imported>0 && <span style={{ color:"rgb(var(--positive-ink))", marginRight:8 }}>{syncProgress.imported} imported</span>}
               {syncProgress.skipped>0 && `${syncProgress.skipped} skipped`}
             </span>
           </div>
@@ -731,7 +731,7 @@ function GoogleDriveSection({
                       <div style={{ fontFamily:monoFont, fontSize:10.5, color:"hsl(var(--muted-foreground))", marginTop:1 }}>{f.modifiedTime}</div>
                     </div>
                     {i===0 && (
-                      <span style={{ fontFamily:monoFont, fontSize:9, fontWeight:600, background:"hsl(var(--pos) / 0.14)", color:"hsl(var(--pos))", padding:"2px 6px", borderRadius:999, textTransform:"uppercase", letterSpacing:".04em" }}>latest</span>
+                      <span style={{ fontFamily:monoFont, fontSize:9, fontWeight:600, background:"rgb(var(--positive-tint))", color:"rgb(var(--positive-ink))", padding:"2px 6px", borderRadius:999, textTransform:"uppercase", letterSpacing:".04em" }}>latest</span>
                     )}
                     <span style={{ fontFamily:monoFont, fontSize:11, color:"hsl(var(--muted-foreground))" }}>{sizeKB} KB</span>
                   </div>
@@ -953,7 +953,7 @@ function DeviceCard({ label, desc, icon, isOn, isDisabled, variantOn, speedPct, 
       </div>
       <div style={{ display:"flex", justifyContent:"space-between", fontSize:10.5, color:"hsl(var(--muted-foreground))", marginTop:6, fontFamily:monoFont }}>
         <span>{speedLabel}</span>
-        <span style={isOn&&variantOn==="ok"?{color:"hsl(var(--pos))"}:{}}>{speedRight}</span>
+        <span style={isOn&&variantOn==="ok"?{color:"rgb(var(--positive-ink))"}:{}}>{speedRight}</span>
       </div>
     </button>
   );

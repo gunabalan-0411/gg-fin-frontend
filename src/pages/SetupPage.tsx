@@ -176,8 +176,8 @@ export default function SetupPage({ onComplete }: Props) {
         {/* Phase: Drive connected, ready to restore */}
         {phase === "connected" && (
           <div className="space-y-3">
-            <div className="flex items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
-              <CheckCircle className="h-4 w-4 text-emerald-400 shrink-0" />
+            <div className="flex items-center gap-3 rounded-xl border border-positive-line bg-positive-tint/60 px-4 py-3">
+              <CheckCircle className="h-4 w-4 text-positive-ink shrink-0" />
               <div>
                 <p className="text-sm font-medium text-foreground">Connected — {driveEmail}</p>
                 <p className="text-xs text-muted-foreground">Business/Tickbook/gg_fin/db_bck_up</p>
@@ -227,8 +227,8 @@ export default function SetupPage({ onComplete }: Props) {
         {/* Phase: Done */}
         {phase === "done" && (
           <div className="space-y-4">
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-5 flex flex-col items-center gap-3 text-center">
-              <CheckCircle className="h-10 w-10 text-emerald-400" />
+            <div className="rounded-2xl border border-positive-line bg-positive-tint/60 px-5 py-5 flex flex-col items-center gap-3 text-center">
+              <CheckCircle className="h-10 w-10 text-positive-ink" />
               <div>
                 <p className="text-sm font-semibold text-foreground">Data restored successfully!</p>
                 <p className="text-xs text-muted-foreground mt-1">

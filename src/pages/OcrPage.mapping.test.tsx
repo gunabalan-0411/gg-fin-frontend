@@ -270,9 +270,9 @@ describe("suggestions while typing (score scale)", () => {
     await user.type(customerInputs()[2], "x");
     await waitFor(() => expect(screen.getAllByTestId("fuzzy-option")).toHaveLength(3));
     const pill = (name: string) => within(screen.getByText(name).closest("button") as HTMLElement).getByText(/^\d+$/);
-    expect(pill("Strong").className).toMatch(/green/);
-    expect(pill("Middling").className).toMatch(/amber/);
-    expect(pill("Weak").className).toMatch(/red/);                                    // before the fix every typed result was green
+    expect(pill("Strong").className).toMatch(/positive/);
+    expect(pill("Middling").className).toMatch(/neutral/);
+    expect(pill("Weak").className).toMatch(/negative/);                                    // before the fix every typed result was green
   });
 
   it("still filters to the row's product and to customers with a balance, and keeps the 80% fallback for a missing score", async () => {

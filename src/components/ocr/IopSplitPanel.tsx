@@ -50,7 +50,7 @@ export function IopSplitPanel({ row, check, onChange }: {
   const base = () => start.current ?? { amount, principal };
 
   return (
-    <div data-testid="split-panel" className={cn("rounded-lg border px-3 py-2.5 text-xs space-y-2", issue ? "border-red-500/40 bg-red-500/5" : "border-orange-500/25 bg-orange-500/5")}>
+    <div data-testid="split-panel" className={cn("rounded-lg border px-3 py-2.5 text-xs space-y-2", issue ? "border-negative-line bg-negative-tint/60" : "border-orange-500/25 bg-orange-500/5")}>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
         <label className="flex flex-col gap-0.5">
           <span className="text-[10.5px] font-medium text-muted-foreground">Principal</span>
@@ -99,10 +99,10 @@ export function IopSplitPanel({ row, check, onChange }: {
 
       {check && check.balance_before != null && check.balance_after != null && principal !== 0 && !unpaid && (
         <p data-testid="split-balance" className="font-mono text-[11.5px] text-foreground/80">
-          Balance {inr(check.balance_before)} → <span className={cn("font-semibold", check.balance_after < 0 && "text-red-500")}>{inr(check.balance_after)}</span>
+          Balance {inr(check.balance_before)} → <span className={cn("font-semibold", check.balance_after < 0 && "text-negative-ink")}>{inr(check.balance_after)}</span>
         </p>
       )}
-      {issue && <p data-testid="split-error" role="alert" className="font-medium text-red-500">{issue}</p>}
+      {issue && <p data-testid="split-error" role="alert" className="font-medium text-negative-ink">{issue}</p>}
     </div>
   );
 }

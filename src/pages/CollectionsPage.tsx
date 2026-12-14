@@ -189,7 +189,7 @@ export default function CollectionsPage() {
                           <span className="text-xs text-muted-foreground/60">ID: {t.customer_id}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-semibold text-emerald-400">{formatCurrency(Number(t.amount))}</td>
+                      <td className="px-4 py-3 font-semibold text-positive-ink">{formatCurrency(Number(t.amount))}</td>
                       <td className="px-4 py-3">
                         <Badge variant={t.payment_mode === "CASH" ? "success" : "default"}>{t.payment_mode}</Badge>
                       </td>
@@ -273,7 +273,7 @@ function TransactionCardMobile({
           )}
           <p className="text-[10px] text-muted-foreground/60 mt-0.5">ID: {t.customer_id}</p>
         </div>
-        <p className="text-base font-bold text-emerald-400 flex-shrink-0">
+        <p className="text-base font-bold text-positive-ink flex-shrink-0">
           {formatCurrency(Number(t.amount))}
         </p>
       </div>

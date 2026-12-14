@@ -96,7 +96,7 @@ export function PickCombobox({ options, value, onChange, onCreate, placeholder, 
           onKeyDown={onKeyDown}
           className={cn(
             "w-full rounded-lg border bg-card px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-foreground/20 disabled:opacity-50",
-            invalid ? "border-red-500/60" : "border-border",
+            invalid ? "border-negative-line" : "border-border",
             allowClear && selected ? "pr-7" : "",
           )}
         />
@@ -128,7 +128,7 @@ export function PickCombobox({ options, value, onChange, onCreate, placeholder, 
               className={cn(
                 "flex cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-xs",
                 i === active ? "bg-primary/10" : "",
-                row.kind === "create" ? "font-medium text-emerald-700 dark:text-emerald-400" : "",
+                row.kind === "create" ? "font-medium text-positive-ink" : "",
               )}
             >
               {row.kind === "create"

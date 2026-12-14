@@ -97,7 +97,7 @@ function TypeBadge({ type }: { type: string }) {
       : t.includes("bool")
       ? "text-violet-600 dark:text-violet-400"
       : t.includes("date") || t.includes("time")
-      ? "text-amber-600 dark:text-amber-400"
+      ? "text-neutral-ink"
       : "text-muted-foreground/60";
   const short = type
     .replace("character varying", "varchar")
@@ -219,7 +219,7 @@ function HistoryPanel({
           {history.length > 0 && (
             <button
               onClick={clearAll}
-              className="text-[10px] text-muted-foreground hover:text-red-400 transition-colors"
+              className="text-[10px] text-muted-foreground hover:text-negative-ink transition-colors"
             >
               Clear all
             </button>
@@ -465,17 +465,17 @@ export default function SqlPage() {
           {/* Status bar — shown when there's a result or error */}
           {(result || error) && (
             <div className={`flex items-center gap-3 px-4 py-1.5 border-b border-border flex-shrink-0 text-[11.5px] font-mono ${
-              error ? "bg-red-500/5" : "bg-secondary"
+              error ? "bg-negative-tint/60" : "bg-secondary"
             }`}>
               {error ? (
                 <>
-                  <AlertCircle className="h-3.5 w-3.5 text-red-400 flex-shrink-0" />
-                  <span className="text-red-400 font-medium">Error</span>
+                  <AlertCircle className="h-3.5 w-3.5 text-negative-ink flex-shrink-0" />
+                  <span className="text-negative-ink font-medium">Error</span>
                 </>
               ) : result ? (
                 <>
-                  <CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">OK</span>
+                  <CheckCircle className="h-3.5 w-3.5 text-positive-ink flex-shrink-0" />
+                  <span className="text-positive-ink font-medium">OK</span>
                   <span className="text-border select-none">|</span>
                   <span className="text-muted-foreground">{rowsText}</span>
                   <span className="text-border select-none">|</span>
@@ -490,7 +490,7 @@ export default function SqlPage() {
                         onClick={copyResult}
                         className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        {copied ? <CheckCircle className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                        {copied ? <CheckCircle className="h-3 w-3 text-positive-ink" /> : <Copy className="h-3 w-3" />}
                         {copied ? "Copied" : "Copy TSV"}
                       </button>
                       <button
@@ -510,8 +510,8 @@ export default function SqlPage() {
           {/* Error message */}
           {error && (
             <div className="flex-1 p-4 overflow-auto">
-              <div className="bg-red-500/8 border border-red-500/20 rounded-xl p-4">
-                <pre className="text-[12.5px] font-mono text-red-500 whitespace-pre-wrap break-all leading-relaxed">
+              <div className="bg-negative-tint/60 border border-negative-line rounded-xl p-4">
+                <pre className="text-[12.5px] font-mono text-negative-ink whitespace-pre-wrap break-all leading-relaxed">
                   {error}
                 </pre>
               </div>
@@ -549,7 +549,7 @@ export default function SqlPage() {
           {/* DML success (UPDATE / DELETE / INSERT) */}
           {!running && isDml && (
             <div className="flex-1 flex flex-col items-center justify-center gap-2 select-none">
-              <CheckCircle className="h-9 w-9 text-emerald-500/50" />
+              <CheckCircle className="h-9 w-9 text-positive-ink/50" />
               {result!.affected != null && result!.affected >= 0 ? (
                 <>
                   <p className="text-base font-semibold text-foreground">
@@ -563,7 +563,7 @@ export default function SqlPage() {
                 <>
                   <p className="text-sm font-medium text-foreground">Query executed successfully</p>
                   <p className="text-xs text-muted-foreground/60 flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3 text-amber-400" />
+                    <AlertTriangle className="h-3 w-3 text-neutral-ink" />
                     Row count not reported by the database
                   </p>
                 </>

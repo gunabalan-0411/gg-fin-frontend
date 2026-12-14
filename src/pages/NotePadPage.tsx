@@ -67,9 +67,9 @@ function PageDraft({ page, view, focusTitle, onSaved, onDelete }: {
       case "saving": return <span className="flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin" /> Saving…</span>;
       case "dirty": return <span>Unsaved changes…</span>;
       case "error": return <span className="text-destructive">Not saved</span>;
-      case "conflict": return <span className="text-amber-600 dark:text-amber-400">Not saved — changed elsewhere</span>;
+      case "conflict": return <span className="text-neutral-ink">Not saved — changed elsewhere</span>;
       default: return (
-        <span className="flex items-center gap-1"><Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Saved{d.savedAt ? ` ${d.savedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}</span>
+        <span className="flex items-center gap-1"><Check className="h-3 w-3 text-positive-ink" /> Saved{d.savedAt ? ` ${d.savedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}</span>
       );
     }
   })();
@@ -100,7 +100,7 @@ function PageDraft({ page, view, focusTitle, onSaved, onDelete }: {
       </div>
 
       {d.conflict && (
-        <div data-testid="conflict-banner" role="alert" className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
+        <div data-testid="conflict-banner" role="alert" className="space-y-2 rounded-lg border border-neutral-line bg-neutral-tint/60 p-3 text-sm text-neutral-ink">
           <p className="flex items-start gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>This page was saved somewhere else (another device or tab) after you opened it. Nothing has been overwritten. Which version do you want?</span>
           </p>
@@ -133,7 +133,7 @@ function PageDraft({ page, view, focusTitle, onSaved, onDelete }: {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
         <span data-testid="page-stats">{words} word{words === 1 ? "" : "s"} · {d.text.length.toLocaleString()} characters</span>
-        <span data-testid="page-size" className={cn(size > MAX_BYTES * 0.9 && "text-amber-600 dark:text-amber-400", tooBig && "font-semibold text-destructive")}>
+        <span data-testid="page-size" className={cn(size > MAX_BYTES * 0.9 && "text-neutral-ink", tooBig && "font-semibold text-destructive")}>
           {kb(size)} of {kb(MAX_BYTES)}{tooBig ? " — too long to save, shorten it" : ""}
         </span>
       </div>
@@ -276,7 +276,7 @@ export default function NotePadPage() {
       </div>
 
       {pages.length > 0 && (
-        <p data-testid="page-count" className={cn("text-[11px] text-muted-foreground", atLimit && "text-amber-600 dark:text-amber-400")}>
+        <p data-testid="page-count" className={cn("text-[11px] text-muted-foreground", atLimit && "text-neutral-ink")}>
           {pages.length} of {MAX_PAGES} pages{atLimit ? " — delete one to add another" : ""}
         </p>
       )}

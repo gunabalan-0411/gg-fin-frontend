@@ -764,7 +764,7 @@ export function CustomerDetailModal({ customer, product, onClose }: {
               <button
                 onClick={handleShare}
                 disabled={sharing || isLoading}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-500/15 text-green-400 text-xs font-medium hover:bg-green-500/25 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-positive-tint text-positive-ink text-xs font-medium hover:bg-positive-tint disabled:opacity-50 transition-colors"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 {sharing ? "Exporting…" : "Export PDF"}
@@ -851,13 +851,13 @@ export function CustomerDetailModal({ customer, product, onClose }: {
                         return (
                           <>
                             <td data-testid="txn-total-paid" className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">{r ? fmtAmt(r.paid) : "—"}</td>
-                            <td data-testid="txn-balance" className={`px-3 py-2.5 text-right tabular-nums ${r && r.balance < 0 ? "text-red-500" : "text-foreground"}`}>{r ? fmtAmt(r.balance) : "—"}</td>
+                            <td data-testid="txn-balance" className={`px-3 py-2.5 text-right tabular-nums ${r && r.balance < 0 ? "text-negative-ink" : "text-foreground"}`}>{r ? fmtAmt(r.balance) : "—"}</td>
                           </>
                         );
                       })()}
                       <td className="px-4 py-2.5 text-muted-foreground capitalize">{(t.payment_mode ?? "").toLowerCase()}</td>
                       <td className="px-4 py-2.5">
-                        <span className={`text-xs font-semibold ${t.payment_status === "PAID" ? "text-green-500" : "text-amber-500"}`}>
+                        <span className={`text-xs font-semibold ${t.payment_status === "PAID" ? "text-positive-ink" : "text-neutral-ink"}`}>
                           {t.payment_status}
                         </span>
                       </td>
@@ -1151,7 +1151,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
   const field = (key: string, label: string, opt?: boolean) => (
     <div>
       <label className="block text-xs font-medium text-muted-foreground mb-1">
-        {label}{!opt && <span className="text-red-500 ml-0.5">*</span>}
+        {label}{!opt && <span className="text-negative-ink ml-0.5">*</span>}
         {opt && <span className="text-muted-foreground/50 ml-1 text-[10px] font-normal">(optional)</span>}
       </label>
       <Input
@@ -1165,7 +1165,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
   const numField = (key: string, label: string) => (
     <div>
       <label className="block text-xs font-medium text-muted-foreground mb-1">
-        {label}<span className="text-red-500 ml-0.5">*</span>
+        {label}<span className="text-negative-ink ml-0.5">*</span>
       </label>
       <Input
         type="number"
@@ -1200,7 +1200,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
           {field("customer_name", "Name (English)")}
           <div className="col-span-2">
             <label className="block text-xs font-medium text-muted-foreground mb-1">
-              Name (Tamil)<span className="text-red-500 ml-0.5">*</span>
+              Name (Tamil)<span className="text-negative-ink ml-0.5">*</span>
               {tamilLoading && <span className="text-muted-foreground animate-pulse ml-1">transliterating…</span>}
             </label>
             <Input
@@ -1214,7 +1214,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
 
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1">
-              Segment<span className="text-red-500 ml-0.5">*</span>
+              Segment<span className="text-negative-ink ml-0.5">*</span>
             </label>
             <div className="relative">
               <select
@@ -1243,7 +1243,7 @@ export function CustomerFormModal({ open, onClose, product, initial, duplicateFr
 
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1">
-              Start Date<span className="text-red-500 ml-0.5">*</span>
+              Start Date<span className="text-negative-ink ml-0.5">*</span>
             </label>
             <DatePicker value={currentDate || undefined} onChange={handleDateChange}
               suggested={initial ? null : nextOpenDate} suggestedLabel="First day with no transactions recorded" />

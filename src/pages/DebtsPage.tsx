@@ -142,9 +142,9 @@ function BorrowingsTab() {
                     <td className="px-3 py-3 text-muted-foreground">{d.tenure_months != null ? `${d.tenure_months}m` : "—"}</td>
                     <td className="px-3 py-3 text-muted-foreground whitespace-nowrap">{d.end_date ? formatDate(d.end_date) : "—"}</td>
                     <td className="px-3 py-3 text-muted-foreground">{d.paid_by ?? "—"}</td>
-                    <td className="px-3 py-3 text-green-400 whitespace-nowrap">{formatCurrency(d.total_repaid)}</td>
+                    <td className="px-3 py-3 text-positive-ink whitespace-nowrap">{formatCurrency(d.total_repaid)}</td>
                     <td className="px-3 py-3 whitespace-nowrap">
-                      <span className={`font-semibold ${d.balance > 0 ? "text-red-400" : "text-green-400"}`}>
+                      <span className={`font-semibold ${d.balance > 0 ? "text-negative-ink" : "text-positive-ink"}`}>
                         {formatCurrency(d.balance)}
                       </span>
                       {d.balance_anchor != null && d.balance_anchor_date && (
@@ -213,9 +213,9 @@ function BorrowingsTab() {
                     <tr key={r.id} className="border-b border-border/50 hover:bg-secondary/30 transition-colors">
                       <td className="px-4 py-3 text-muted-foreground font-mono text-xs">{r.id}</td>
                       <td className="px-4 py-3 text-muted-foreground">{formatDate(r.date)}</td>
-                      <td className="px-4 py-3 font-semibold text-green-400">{formatCurrency(r.amount)}</td>
+                      <td className="px-4 py-3 font-semibold text-positive-ink">{formatCurrency(r.amount)}</td>
                       <td className="px-4 py-3">
-                        <span className={`font-semibold ${r.balance > 0 ? "text-red-400" : "text-green-400"}`}>
+                        <span className={`font-semibold ${r.balance > 0 ? "text-negative-ink" : "text-positive-ink"}`}>
                           {formatCurrency(r.balance)}
                         </span>
                       </td>
@@ -363,7 +363,7 @@ function InvestorsTab() {
                     <td className="px-4 py-3 text-muted-foreground">{formatDate(inv.date)}</td>
                     <td className="px-4 py-3 font-medium text-foreground">{inv.investor_name}</td>
                     <td className="px-4 py-3 font-semibold text-foreground">{formatCurrency(inv.amount)}</td>
-                    <td className="px-4 py-3 text-green-400 font-semibold">{formatCurrency(inv.return_amount)}</td>
+                    <td className="px-4 py-3 text-positive-ink font-semibold">{formatCurrency(inv.return_amount)}</td>
                     <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">{inv.notes ?? "—"}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
@@ -507,7 +507,7 @@ function DebtFormModal({ initial, onClose, onSave }: { initial: Debt | null; onC
             </div>
           </div>
           {anchorHalfFilled && (
-            <p role="alert" className="text-xs text-red-400">Enter both the lender's balance and the date it is as of.</p>
+            <p role="alert" className="text-xs text-negative-ink">Enter both the lender's balance and the date it is as of.</p>
           )}
         </div>
         <div>

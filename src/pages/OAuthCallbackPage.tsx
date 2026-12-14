@@ -21,7 +21,7 @@ export default function OAuthCallbackPage() {
       <div className="flex flex-col items-center gap-4 p-8 rounded-2xl border border-border bg-card shadow-xl max-w-xs w-full mx-4 text-center">
         {isError ? (
           <>
-            <AlertCircle className="h-10 w-10 text-red-400" />
+            <AlertCircle className="h-10 w-10 text-negative-ink" />
             <h1 className="text-lg font-semibold text-foreground">Authorization Failed</h1>
             <p className="text-sm text-muted-foreground">{msg || "Something went wrong. You can close this window."}</p>
             <button
@@ -33,13 +33,13 @@ export default function OAuthCallbackPage() {
           </>
         ) : (
           <>
-            <CheckCircle className="h-10 w-10 text-emerald-400" />
+            <CheckCircle className="h-10 w-10 text-positive-ink" />
             <h1 className="text-lg font-semibold text-foreground">
               {type === "gmail" ? "Gmail" : "Google Drive"} Connected
             </h1>
             <p className="text-sm text-muted-foreground">Access granted. This window will close automatically…</p>
             <div className="w-full h-1 rounded-full bg-secondary overflow-hidden mt-1">
-              <div className="h-full bg-emerald-500 rounded-full animate-[shrink_1.5s_linear_forwards]" />
+              <div className="h-full bg-positive-solid rounded-full animate-[shrink_1.5s_linear_forwards]" />
             </div>
           </>
         )}

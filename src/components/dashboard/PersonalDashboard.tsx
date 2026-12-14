@@ -27,7 +27,7 @@ function Change({ now, before }: { now: number; before: number }) {
   const pct = ((now - before) / before) * 100;
   const up = pct > 0;
   return (
-    <span data-testid="personal-change" className={cn("text-xs font-semibold", up ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>
+    <span data-testid="personal-change" className={cn("text-xs font-semibold", up ? "text-neutral-ink" : "text-positive-ink")}>
       {up ? "▲" : "▼"} {Math.abs(pct).toFixed(0)}% {up ? "more" : "less"} than last month
     </span>
   );
@@ -37,7 +37,7 @@ export function PersonalDashboard() {
   const { data, isLoading, isError } = usePersonalDashboard();
 
   if (isLoading) return <div data-testid="personal-loading" className="glass-card p-8 text-sm text-muted-foreground">Loading your spending…</div>;
-  if (isError || !data) return <div className="glass-card p-8 text-sm text-red-400">Could not load your personal spending</div>;
+  if (isError || !data) return <div className="glass-card p-8 text-sm text-negative-ink">Could not load your personal spending</div>;
 
   const thisTotal = num(data.this_month.total);
   const lastTotal = num(data.last_month.total);
@@ -144,7 +144,7 @@ function Holdings({ data }: { data: PersonalDashboardData["holdings"] }) {
         <p data-testid="personal-lends-total" className="mt-1 text-3xl font-bold tracking-tight">{fmt(num(lends.to_collect))}</p>
         <p data-testid="personal-lends-note" className="mt-1 text-xs text-muted-foreground">
           {lends.people === 0 ? "Nothing to collect" : `from ${lends.people} ${lends.people === 1 ? "person" : "people"}`}
-          {lends.overdue > 0 && <span data-testid="personal-lends-overdue" className="ml-1.5 font-semibold text-red-600 dark:text-red-400">· {lends.overdue} overdue ({fmt(num(lends.overdue_amount))})</span>}
+          {lends.overdue > 0 && <span data-testid="personal-lends-overdue" className="ml-1.5 font-semibold text-negative-ink">· {lends.overdue} overdue ({fmt(num(lends.overdue_amount))})</span>}
           {lends.next_follow_up && <span data-testid="personal-lends-next" className="ml-1.5">· next follow-up {dmy(lends.next_follow_up)}{lends.next_follow_up_to ? ` (${lends.next_follow_up_to})` : ""}</span>}
         </p>
       </Link>
@@ -153,7 +153,7 @@ function Holdings({ data }: { data: PersonalDashboardData["holdings"] }) {
         <p data-testid="personal-borrows-total" className="mt-1 text-3xl font-bold tracking-tight">{fmt(num(borrows.to_pay))}</p>
         <p data-testid="personal-borrows-note" className="mt-1 text-xs text-muted-foreground">
           {borrows.people === 0 ? "You owe nobody" : `to ${borrows.people} ${borrows.people === 1 ? "person" : "people"}`}
-          {borrows.overdue > 0 && <span data-testid="personal-borrows-overdue" className="ml-1.5 font-semibold text-red-600 dark:text-red-400">· {borrows.overdue} overdue ({fmt(num(borrows.overdue_amount))})</span>}
+          {borrows.overdue > 0 && <span data-testid="personal-borrows-overdue" className="ml-1.5 font-semibold text-negative-ink">· {borrows.overdue} overdue ({fmt(num(borrows.overdue_amount))})</span>}
           {borrows.next_pay_back && <span data-testid="personal-borrows-next" className="ml-1.5">· next pay-back {dmy(borrows.next_pay_back)}{borrows.next_pay_back_to ? ` (${borrows.next_pay_back_to})` : ""}</span>}
         </p>
       </Link>
@@ -182,12 +182,12 @@ function BudgetCard({ data }: { data: PersonalDashboardData["budget"] }) {
             <span className="text-base font-normal text-muted-foreground"> of <span data-testid="personal-budget-total">{fmt(total)}</span> available</span>
           </p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${Math.round(pct)}% of this month's budget spent`}>
-            <div data-testid="personal-budget-bar" className={cn("h-full rounded-full", pct > 100 ? "bg-red-500" : pct >= 80 ? "bg-amber-500" : "bg-primary")} style={{ width: `${Math.min(pct, 100)}%` }} />
+            <div data-testid="personal-budget-bar" className={cn("h-full rounded-full", pct > 100 ? "bg-negative-solid" : pct >= 80 ? "bg-neutral-solid" : "bg-primary")} style={{ width: `${Math.min(pct, 100)}%` }} />
           </div>
           <p data-testid="personal-budget-note" className="mt-1 text-xs text-muted-foreground">
             {Math.round(pct)}% used · {count} {count === 1 ? "category" : "categories"} budgeted
             {Math.round(carried) !== 0 && <span data-testid="personal-budget-carried"> · {carried > 0 ? "includes" : "less"} {fmt(Math.abs(carried))} {carried > 0 ? "carried forward" : "overspent last month"}</span>}
-            {over > 0 && <span data-testid="personal-budget-over" className="ml-1.5 font-semibold text-red-600 dark:text-red-400">· {over} over budget</span>}
+            {over > 0 && <span data-testid="personal-budget-over" className="ml-1.5 font-semibold text-negative-ink">· {over} over budget</span>}
           </p>
         </>
       )}

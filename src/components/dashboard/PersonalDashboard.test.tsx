@@ -68,13 +68,13 @@ describe("the Personal view (PD-01 ... PD-06)", () => {
     const { unmount } = wrap(<PersonalDashboard />);
     const down = await screen.findByTestId("personal-change");
     expect(down).toHaveTextContent("▼ 25% less than last month");
-    expect(down.className).toMatch(/emerald/);                                                  // spending less is good news
+    expect(down.className).toMatch(/positive/);                                                  // spending less is good news
     unmount();
     dash.mockResolvedValue({ data: { ...DATA, this_month: { total: "3000.00", count: 4 } } });
     wrap(<PersonalDashboard />);
     const up = await screen.findByTestId("personal-change");
     expect(up).toHaveTextContent("▲ 50% more than last month");
-    expect(up.className).toMatch(/amber/);
+    expect(up.className).toMatch(/neutral/);
   });
 
   it("with no spending last month it does not divide by zero (PD-02)", async () => {
@@ -179,13 +179,13 @@ describe("the monthly budget card (PD-08 ... PD-10)", () => {
   it("the bar turns amber from 80% and red past 100%, and says nothing about 'over' when none is (PD-10)", async () => {
     budget({ spent_on_budgeted: 5000, over_count: 0 });
     const first = wrap(<PersonalDashboard />);
-    expect((await screen.findByTestId("personal-budget-bar")).className).toContain("bg-amber-500");
+    expect((await screen.findByTestId("personal-budget-bar")).className).toContain("bg-neutral-solid");
     expect(screen.queryByTestId("personal-budget-over")).toBeNull();
     first.unmount();
     budget({ spent_on_budgeted: 7500 });
     wrap(<PersonalDashboard />);
     const bar = await screen.findByTestId("personal-budget-bar");
-    expect(bar.className).toContain("bg-red-500");
+    expect(bar.className).toContain("bg-negative-solid");
     expect(bar.style.width).toBe("100%");                                              // the bar stops at full; the note says 125%
     expect(screen.getByTestId("personal-budget-note")).toHaveTextContent("125% used");
   });

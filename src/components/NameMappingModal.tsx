@@ -235,8 +235,8 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
     if (!conflict) return null;
     const chosen = resolutions[keyOf(kind, word)] ?? "keep_both";
     return (
-      <div data-testid="conflict" className="mt-2 space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5">
-        <p className="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+      <div data-testid="conflict" className="mt-2 space-y-2 rounded-lg border border-neutral-line bg-neutral-tint/60 p-2.5">
+        <p className="flex items-start gap-1.5 text-xs text-neutral-ink">
           <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" />
           <span>Already mapped to <b className="font-semibold">{conflict.customers.map((c) => c.customer_name).join(", ")}</b>.</span>
         </p>
@@ -278,8 +278,8 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
     }
     const chosen = Boolean(confirmedSimilar[key]);
     return (
-      <div data-testid="similar" className="mt-2 space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5">
-        <p className="flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+      <div data-testid="similar" className="mt-2 space-y-2 rounded-lg border border-neutral-line bg-neutral-tint/60 p-2.5">
+        <p className="flex items-start gap-1.5 text-xs text-neutral-ink">
           <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" />
           <span>
             Looks like an existing customer:{" "}
@@ -320,7 +320,7 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
             data-testid={`count-${kind}`}
             className={cn(
               "font-mono text-xs font-semibold",
-              over ? "text-destructive" : full ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground",
+              over ? "text-destructive" : full ? "text-neutral-ink" : "text-muted-foreground",
             )}
           >
             {list.length}/{max}
@@ -349,7 +349,7 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
                         className="h-7 min-w-0 flex-1 text-[13px]"
                       />
                       <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Apply edit" onClick={tryEdit}>
-                        <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-positive-ink" />
                       </Button>
                       <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Cancel edit" onClick={() => setEditing(null)}>
                         <X className="h-3.5 w-3.5" />
@@ -362,7 +362,7 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
                         <Badge
                           data-testid="stale-badge"
                           title={item.last_used_at ? `Last used ${item.last_used_at.slice(0, 10)}` : "Never used"}
-                          className="flex-shrink-0 gap-1 bg-amber-500/10 px-1.5 text-[10px] text-amber-600 dark:text-amber-400"
+                          className="flex-shrink-0 gap-1 bg-neutral-tint/60 px-1.5 text-[10px] text-neutral-ink"
                         >
                           <Clock className="h-2.5 w-2.5" /> not used recently
                         </Badge>
@@ -405,7 +405,7 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
         </div>
         {fieldError[kind] && <p role="alert" className="text-xs text-destructive">{fieldError[kind]}</p>}
         {full && !fieldError[kind] && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="text-xs text-neutral-ink">
             Limit reached — edit or delete an existing name to make room{serverItems[kind].some((i) => i.stale) ? " (try one marked “not used recently”)" : ""}.
           </p>
         )}
@@ -440,7 +440,7 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
           </div>
 
           {notice && (
-            <p role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+            <p role="status" className="rounded-lg border border-neutral-line bg-neutral-tint/60 px-3 py-2 text-xs text-neutral-ink">
               {notice}
             </p>
           )}
@@ -465,7 +465,7 @@ export function NameMappingModal({ open, onClose, financeType, customerId, extra
           </div>
 
           {unconfirmedCount > 0 && (
-            <p data-testid="similar-hint" className="text-xs text-amber-600 dark:text-amber-400">
+            <p data-testid="similar-hint" className="text-xs text-neutral-ink">
               Choose “Add anyway” or “Cancel” for {unconfirmedCount === 1 ? "the highlighted name" : `the ${unconfirmedCount} highlighted names`} before saving.
             </p>
           )}

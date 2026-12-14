@@ -17,7 +17,7 @@ export function ExpenseSummaryView({ filters, scope = "office" }: { filters: Exp
   });
 
   if (isLoading) return <div className="glass-card p-6 text-sm text-muted-foreground">Loading totals…</div>;
-  if (isError || !data) return <div className="glass-card p-6 text-sm text-red-400">Could not load the totals</div>;
+  if (isError || !data) return <div className="glass-card p-6 text-sm text-negative-ink">Could not load the totals</div>;
   if (data.count === 0) return <div data-testid="summary-empty" className="glass-card p-10 text-center text-sm text-muted-foreground">No expenses for these filters</div>;
 
   const total = num(data.total);
@@ -44,14 +44,14 @@ export function ExpenseSummaryView({ filters, scope = "office" }: { filters: Exp
                   </td>
                   <td className="px-4 py-2.5 text-right text-muted-foreground">{c.count}</td>
                   <td className="px-4 py-2.5 text-right text-xs text-muted-foreground">{pct(num(c.total))}</td>
-                  <td className="px-4 py-2.5 text-right font-semibold text-red-400">{formatCurrency(num(c.total))}</td>
+                  <td className="px-4 py-2.5 text-right font-semibold text-negative-ink">{formatCurrency(num(c.total))}</td>
                 </tr>
                 {c.subs.map((s) => (
                   <tr key={`s-${s.id}`} data-testid="summary-sub" className="border-b border-border/30">
                     <td className="py-2 pl-9 pr-4 text-muted-foreground">{s.name}</td>
                     <td className="px-4 py-2 text-right text-xs text-muted-foreground">{s.count}</td>
                     <td className="px-4 py-2 text-right text-xs text-muted-foreground">{pct(num(s.total))}</td>
-                    <td className="px-4 py-2 text-right text-red-400/90">{formatCurrency(num(s.total))}</td>
+                    <td className="px-4 py-2 text-right text-negative-ink/90">{formatCurrency(num(s.total))}</td>
                   </tr>
                 ))}
               </Fragment>
@@ -62,7 +62,7 @@ export function ExpenseSummaryView({ filters, scope = "office" }: { filters: Exp
               <td className="px-4 py-3 font-bold">Total expense</td>
               <td className="px-4 py-3 text-right font-semibold">{data.count}</td>
               <td />
-              <td className="px-4 py-3 text-right font-bold text-red-400">{formatCurrency(total)}</td>
+              <td className="px-4 py-3 text-right font-bold text-negative-ink">{formatCurrency(total)}</td>
             </tr>
           </tfoot>
         </table>
@@ -84,7 +84,7 @@ export function ExpenseSummaryView({ filters, scope = "office" }: { filters: Exp
                 <td className={cn("px-4 py-2.5", p.id == null && "italic text-muted-foreground")}>{p.name}</td>
                 <td className="px-4 py-2.5 text-right text-muted-foreground">{p.count}</td>
                 <td className="px-4 py-2.5 text-right text-xs text-muted-foreground">{pct(num(p.total))}</td>
-                <td className="px-4 py-2.5 text-right text-red-400">{formatCurrency(num(p.total))}</td>
+                <td className="px-4 py-2.5 text-right text-negative-ink">{formatCurrency(num(p.total))}</td>
               </tr>
             ))}
           </tbody>
@@ -93,7 +93,7 @@ export function ExpenseSummaryView({ filters, scope = "office" }: { filters: Exp
               <td className="px-4 py-3 font-bold">Total expense</td>
               <td className="px-4 py-3 text-right font-semibold">{data.count}</td>
               <td />
-              <td className="px-4 py-3 text-right font-bold text-red-400">{formatCurrency(total)}</td>
+              <td className="px-4 py-3 text-right font-bold text-negative-ink">{formatCurrency(total)}</td>
             </tr>
           </tfoot>
         </table>

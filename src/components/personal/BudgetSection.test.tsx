@@ -89,7 +89,7 @@ describe("Category budgets (BG-01 ... BG-08)", () => {
     renderIt();
     const bars = (await screen.findAllByTestId("budget-bar")) as HTMLElement[];
     expect(bars.map((b) => b.style.width)).toEqual(["20%", "85%", "100%", "100%"]);
-    expect(bars.map((b) => /bg-(primary|amber-500|\[hsl\(var\(--neg\)\)\])/.exec(b.className)![0])).toEqual(["bg-primary", "bg-amber-500", "bg-[hsl(var(--neg))]", "bg-[hsl(var(--neg))]"]);
+    expect(bars.map((b) => /bg-(primary|neutral-solid|\[hsl\(var\(--neg\)\)\])/.exec(b.className)![0])).toEqual(["bg-primary", "bg-neutral-solid", "bg-[hsl(var(--neg))]", "bg-[hsl(var(--neg))]"]);
   });
 
   it("the statement adds the month up and says where the leftover goes (BG-04)", async () => {
