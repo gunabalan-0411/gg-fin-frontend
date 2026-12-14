@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { MappingCandidate } from "@/types";
 import {
-  MappingEditButton, MatchBadge, RememberBanner, clearedCustomer, dbCustomerName, pickPatch, type MappableRow,
+  MappingEditButton, MatchBadge, REMEMBER_AUTO_HIDE_MS, RememberBanner, clearedCustomer, dbCustomerName, pickPatch, type MappableRow,
 } from "./rowMapping";
 
 const row = (over: Partial<MappableRow> = {}): MappableRow => ({
@@ -155,5 +155,45 @@ describe("match_score — the automatic match's score is dropped once the user c
     expect(pickPatch(row({ match_score: 0.42 } as Partial<MappableRow>), "Kannan", 2).match_score).toBeNull();
     expect(pickPatch(row({ match_score: 0.42 } as Partial<MappableRow>), "Kan", null).match_score).toBeNull();
     expect(clearedCustomer().match_score).toBeNull();
+  });
+});
+
+describe("RememberBanner hides itself after 6 seconds (RB-AH-01..03)", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("calls onDismiss after 6 s, not before (RB-AH-01)", () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    const r = row({ remember_offer: "Jeeva" });
+    render(<RememberBanner row={r} onRemember={vi.fn()} onDismiss={onDismiss} />);
+    expect(REMEMBER_AUTO_HIDE_MS).toBe(6000);
+    act(() => { vi.advanceTimersByTime(5999); });
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenCalledWith(r);
+  });
+
+  it("waits while the pointer is over it, then gives a fresh 6 s after it leaves (RB-AH-02)", () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    render(<RememberBanner row={row({ remember_offer: "Jeeva" })} onRemember={vi.fn()} onDismiss={onDismiss} />);
+    act(() => { vi.advanceTimersByTime(4000); });
+    fireEvent.mouseEnter(screen.getByTestId("remember-chip"));
+    act(() => { vi.advanceTimersByTime(20000); });
+    expect(onDismiss).not.toHaveBeenCalled();
+    fireEvent.mouseLeave(screen.getByTestId("remember-chip"));
+    act(() => { vi.advanceTimersByTime(5999); });
+    expect(onDismiss).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("no timer when nothing is offered (RB-AH-03)", () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    render(<RememberBanner row={row({ remember_offer: null })} onRemember={vi.fn()} onDismiss={onDismiss} />);
+    act(() => { vi.advanceTimersByTime(10000); });
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 });

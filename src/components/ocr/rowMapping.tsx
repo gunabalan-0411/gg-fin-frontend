@@ -1,4 +1,5 @@
 // Small pieces of the OCR row UI that belong to the alias / AI-mismatch feature.
+import { useEffect, useRef, useState } from "react";
 import { BookmarkPlus, PenLine, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SourceBadge } from "@/components/ocr/SourceBadge";
@@ -104,16 +105,30 @@ export function MatchBadge({ row }: { row: Pick<MappableRow, "match_source" | "m
  * a chip inside the (narrow) customer cell could not carry a readable prompt. Desktop puts it in a row under the record,
  * mobile inside the card.
  */
+/** The "Remember this" offer goes away by itself after this long (paused while the pointer is over it). */
+export const REMEMBER_AUTO_HIDE_MS = 6000;
+
 export function RememberBanner<R extends MappableRow>({
   row, onRemember, onDismiss, className,
 }: { row: R; onRemember?: (row: R) => void; onDismiss?: (row: R) => void; className?: string }) {
-  if (!row.remember_offer || !row.customer_id || !onRemember) return null;
-  const word = row.remember_offer;
+  const shown = Boolean(row.remember_offer && row.customer_id && onRemember);
+  const [hovered, setHovered] = useState(false);
+  const latest = useRef({ row, onDismiss });
+  latest.current = { row, onDismiss };
+  useEffect(() => {
+    if (!shown || hovered) return;
+    const t = setTimeout(() => latest.current.onDismiss?.(latest.current.row), REMEMBER_AUTO_HIDE_MS);
+    return () => clearTimeout(t);
+  }, [shown, hovered, row.remember_offer, row.customer_id]);   // a new offer starts a fresh 6 s
+  if (!shown || !onRemember) return null;
+  const word = row.remember_offer as string;
   return (
     <div
       data-testid="remember-chip"
       role="group"
       aria-label="Remember this name"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={cn("flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5", className)}
     >
       <BookmarkPlus className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
